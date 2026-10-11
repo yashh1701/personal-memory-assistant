@@ -13,4 +13,20 @@ public class DemoEntity {
     @GeneratedValue
     private Long id;
     private String name;
+
+    // No args constructor
+    public DemoEntity() {
+    }
+
+    // Getter
+    public DemoEntity(String name) {
+        this.name = name;
+    }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }
