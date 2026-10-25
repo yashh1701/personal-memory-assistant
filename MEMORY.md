@@ -10,7 +10,7 @@
 
 **Current development phase:** Phase 5 — JPA and Database Modeling
 
-**Current status:** In progress; final review and documentation setup are underway.
+**Current status:** Core persistence implementation and initial documentation are complete. Final Phase 5 review and documentation status synchronization remain in progress.
 
 ## 2. Product Goal
 
@@ -27,217 +27,232 @@ The initial focus is a reliable Java backend and PostgreSQL persistence layer. A
 | Build tool | Maven |
 | Web layer | Spring MVC |
 | Persistence | Spring Data JPA and Hibernate |
-| Database | PostgreSQL |
+| Relational database | PostgreSQL |
 | AI service | Python and FastAPI — planned |
-| AI orchestration | LangChain — planned where useful |
+| AI orchestration | LangChain — subject to requirements |
 | Semantic retrieval | Embeddings and vector search — planned |
 
-Do not assume planned components are already implemented.
+Only the Java backend and PostgreSQL foundation are currently implemented. Planned AI components are not considered implemented.
 
 ## 4. Repository Structure
 
-Repository root:
+The relevant Java backend structure is:
 
 ```text
-personal-memory-assistant/
-├── .gitignore
-├── ARCHITECTURE.md
-├── DESIGN.md
-├── MEMORY.md
-├── PRD.md
-├── RULES.md
-├── TASKS.md
-└── backend/
-    └── java-service/
-        ├── pom.xml
-        ├── mvnw
-        ├── mvnw.cmd
-        └── src/
-            ├── main/
-            │   ├── java/com/memoryassistant/
-            │   └── resources/application.properties
-            └── test/
-                └── java/com/memoryassistant/
+backend/java-service/
+├── pom.xml
+├── mvnw
+├── mvnw.cmd
+└── src/
+    ├── main/
+    │   ├── java/com/memoryassistant/
+    │   │   ├── controller/
+    │   │   ├── dto/
+    │   │   ├── entity/
+    │   │   │   └── Memory.java
+    │   │   ├── exception/
+    │   │   ├── repository/
+    │   │   │   └── MemoryRepository.java
+    │   │   ├── service/
+    │   │   │   └── MemoryService.java
+    │   │   └── MemoryAssistantApplication.java
+    │   └── resources/
+    │       └── application.properties
+    └── test/
+        └── java/com/memoryassistant/
+            ├── MemoryAssistantApplicationTests.java
+            └── MemoryServiceIntegrationTest.java
 ```
 
-The six root documentation files have been created locally and are being populated incrementally. Their current contents must be verified against Git before assuming they are committed.
+The repository root contains these six project documents:
 
-## 5. Current Java Package Structure
+- `PRD.md`
+- `ARCHITECTURE.md`
+- `DESIGN.md`
+- `MEMORY.md`
+- `RULES.md`
+- `TASKS.md`
 
-```text
-com.memoryassistant
-├── controller
-│   └── HealthController
-├── dto
-│   ├── ApiErrorResponse
-│   ├── HealthResponse
-│   └── MessageRequest
-├── entity
-│   └── Memory
-├── exception
-│   └── GlobalExceptionHandler
-├── repository
-│   └── MemoryRepository
-├── service
-│   ├── EchoService
-│   └── MemoryService
-└── MemoryAssistantApplication
-```
+The repository structure above describes the relevant files known from the latest source review. It is not intended to list every file in the repository.
 
-The test package contains:
-
-- `MemoryAssistantApplicationTests`
-- `MemoryServiceIntegrationTest`
-
-## 6. Completed Work
+## 5. Completed Work
 
 ### Phase 1 — Project Setup and Git Foundation
 
-Project repository and initial development foundation established.
+- Established the project repository.
+- Established the initial Git workflow.
 
 ### Phase 2 — First Running Spring Boot Application
 
-The Java application starts successfully in the local development environment.
+- Created the Java Spring Boot application.
+- Verified local application startup.
 
 ### Phase 3 — Backend Web/API Foundation
 
-Established the initial REST API foundation, request/response DTOs, validation, centralized exception handling, and service-layer separation.
+- Established the initial REST API foundation.
+- Introduced request/response DTOs.
+- Added request validation and centralized exception handling.
+- Introduced service-layer separation.
 
 ### Phase 4 — Persistence and Database Foundation
 
-Configured PostgreSQL connectivity and JPA infrastructure. The application successfully connects to the local PostgreSQL database.
+- Configured PostgreSQL connectivity.
+- Configured Spring Data JPA and Hibernate.
+- Verified application startup with the configured database.
 
 ### Phase 5 — JPA and Database Modeling
 
-Completed so far:
+Implemented the initial memory persistence foundation:
 
-- Learned the relationship between JPA, Hibernate, entities, repositories, and database tables.
-- Created the `Memory` entity mapped to the `memories` table.
-- Added the `MemoryRepository` based on `JpaRepository<Memory, Long>`.
-- Implemented memory creation and validation in `MemoryService`.
-- Added validation tests for blank titles and blank content.
-- Added a persistence integration test that flushes and clears the persistence context before verifying retrieval.
-- Added getters for the ID, title, content, creation timestamp, and update timestamp.
+- Created the `Memory` entity.
+- Mapped the entity to the `memories` table.
+- Defined the primary identifier and required fields.
+- Added creation and update timestamp callbacks.
+- Created `MemoryRepository`, extending `JpaRepository<Memory, Long>`.
+- Implemented `MemoryService` for memory creation and input validation.
+- Added entity getters.
 - Configured `spring.jpa.open-in-view=false`.
-- Removed temporary demonstration persistence code.
-- Verified local compilation and tests.
+- Added integration tests for persistence/retrieval and invalid input.
 
-## 7. Last Verified Test Results
+Phase 5 remains in progress until its final review and documentation synchronization are complete.
 
-The latest user-provided terminal output showed:
+## 6. Current Memory Data Model
+
+The `Memory` entity contains:
+
+| Field | Purpose |
+|---|---|
+| `id` | Generated primary identifier |
+| `title` | Required memory title, maximum length 150 |
+| `content` | Required memory content stored as text |
+| `createdAt` | Creation timestamp, not updatable through normal entity updates |
+| `updatedAt` | Timestamp refreshed during entity updates |
+
+The entity uses JPA lifecycle callbacks:
+
+- `@PrePersist` initializes the creation and update timestamps.
+- `@PreUpdate` refreshes the update timestamp.
+
+The current entity uses `Instant` for timestamps.
+
+## 7. Service and Persistence Behavior
+
+`MemoryService.createMemory(title, content)` currently:
+
+1. Rejects a blank title.
+2. Rejects blank content.
+3. Constructs a `Memory` entity.
+4. Saves it through `MemoryRepository`.
+5. Returns the saved entity.
+
+The method uses `@Transactional`.
+
+The current service is not yet a complete REST API. API-level memory creation, retrieval, update, and deletion endpoints remain planned work.
+
+## 8. Tests and Verification
+
+The latest user-provided Maven test output reported:
 
 ```text
 Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
 
-The application also successfully connected to PostgreSQL in the observed local logs.
+The four tests were reported across:
 
-These are the latest reported results, not a claim that tests have been rerun after every subsequent documentation change.
+- `MemoryAssistantApplicationTests`
+- `MemoryServiceIntegrationTest`
 
-## 8. Latest Git Status
+The memory integration tests cover:
 
-The user committed and pushed the entity getter change.
+- Creating a memory and verifying that it can be retrieved.
+- Rejecting a blank title.
+- Rejecting blank content.
+
+The persistence test flushes and clears the persistence context before checking retrieval, helping verify that the record can be loaded independently of the previously managed entity instance.
+
+**Verification limitation:** These are the latest reported test results, not a claim that tests have been rerun after the documentation commit. Rerun the tests if code changes are made.
+
+## 9. Database Configuration
+
+The current development configuration includes:
+
+```properties
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=false
+```
+
+Database credentials are configured using an environment variable:
+
+```properties
+spring.datasource.password=${POSTGRES_PASSWORD}
+```
+
+Important decisions:
+
+- Keep database credentials out of source control.
+- `spring.jpa.open-in-view=false` avoids keeping the persistence context open for the full web request.
+- Hibernate schema updates are currently used in development.
+- A versioned database migration strategy must be introduced before production deployment.
+- Mockito/Byte Buddy dynamic-agent warnings were previously observed during testing, but they did not cause the reported test failures.
+
+## 10. Git and Documentation Status
+
+The entity getter change was previously committed and pushed.
 
 **Commit:** `c8dad1d`
 
 **Commit message:** `add memory entity getters`
 
-The user subsequently ran `git status`, which reported:
+The six root documentation files have subsequently been pushed to the `main` branch.
 
-```text
-On branch main
-Your branch is up to date with 'origin/main'.
+Verified documentation files:
 
-nothing to commit, working tree clean
-```
+- `PRD.md`
+- `ARCHITECTURE.md`
+- `DESIGN.md`
+- `MEMORY.md`
+- `RULES.md`
+- `TASKS.md`
 
-This clean status was verified before the six documentation files were created and populated. Recheck Git status before the next commit.
+The remote files were inspected through GitHub. The documentation describes the current persistence foundation and identifies future AI functionality as planned rather than implemented.
 
-## 9. Current Entity Design
+**Important:** This does not establish that the local working tree is clean or that no changes exist after the latest push. Check `git status` locally when resuming development.
 
-The `Memory` entity contains:
+## 11. Outstanding Phase 5 Work
 
-- `Long id`
-- `String title`
-- `String content`
-- `Instant createdAt`
-- `Instant updatedAt`
+The remaining work is limited to final review and accurate documentation status.
 
-The entity uses JPA lifecycle callbacks to initialize timestamps before insertion and update `updatedAt` before a JPA-managed update.
+- [ ] Update `MEMORY.md` and `TASKS.md` so their status reflects the latest documentation push.
+- [ ] Push the corrected documentation.
+- [ ] Verify the corrected files on GitHub.
+- [ ] Review the final Phase 5 checklist.
+- [ ] Confirm the local Git working tree state.
+- [ ] Close Phase 5 only after the final review is complete.
 
-The entity provides a protected no-argument constructor, a public title/content constructor, and public getters.
+The core persistence implementation and initial test run are complete according to the current evidence.
 
-## 10. Current Validation and Persistence Behavior
+## 12. Future Work
 
-`MemoryService` rejects blank titles and blank content using text validation.
+The following capabilities remain planned:
 
-The integration test checks that:
+1. Complete memory REST API.
+2. API request and response DTOs for memory operations.
+3. Authentication and authorization.
+4. User-specific memory ownership.
+5. Memory update and deletion operations.
+6. Search and retrieval improvements.
+7. Python/FastAPI AI service foundation.
+8. Embedding generation and semantic retrieval.
+9. AI responses grounded in retrieved memory data.
+10. AI evaluation, security hardening, observability, and deployment.
 
-1. A valid memory can be created.
-2. An identifier is assigned.
-3. Pending persistence operations are flushed.
-4. The persistence context is cleared.
-5. The memory can subsequently be retrieved.
-6. Blank title and blank content inputs are rejected.
-
-## 11. Configuration and Production Considerations
-
-- Database credentials should remain outside source control.
-- The current development configuration uses Hibernate schema update behavior.
-- A versioned database migration strategy must be introduced before production deployment.
-- Mockito/Byte Buddy dynamic-agent warnings were observed during testing but did not cause the reported test failures.
-- `spring.jpa.open-in-view=false` is configured for the REST backend.
-- Authentication, authorization, user-specific memory ownership, and production deployment are future work.
-
-## 12. Documentation Status
-
-The following root files have been created locally:
-
-- `PRD.md` — Product requirements and scope.
-- `ARCHITECTURE.md` — High-level system components and data flows.
-- `DESIGN.md` — Detailed technical design and implementation decisions.
-- `MEMORY.md` — Current project state and continuity.
-- `RULES.md` — Development and engineering rules.
-- `TASKS.md` — Roadmap and task tracking.
-
-The user has populated `PRD.md`, `ARCHITECTURE.md`, and `DESIGN.md` in the current conversation. `MEMORY.md` is being populated now. The contents of `RULES.md` and `TASKS.md` are still pending.
-
-Confirm each document is saved and committed before treating the documentation setup as complete.
+Production database migrations, security, privacy controls, and operational readiness must be addressed before production release.
 
 ## 13. Current Phase and Next Actions
 
 **Current phase:** Phase 5 — JPA and Database Modeling.
 
-Phase 5 must not be marked complete until the final review and documentation setup are finished.
+**Immediate next actions:**
 
-Next actions:
-
-1. Save this content in `MEMORY.md`.
-2. Populate `RULES.md`.
-3. Populate `TASKS.md` with completed work and the remaining Phase 5 checklist.
-4. Verify all six documentation files against the actual repository state.
-5. Run `git status`, inspect the diff, and review the documentation changes.
-6. Run the appropriate verification tests.
-7. Commit and push the documentation.
-8. Verify GitHub contains the final documentation.
-9. Close Phase 5 only after the review is complete.
-10. Begin Phase 6 only after the user agrees to proceed.
-
-## 14. How to Resume in a New Chat
-
-When continuing this project in a new conversation:
-
-1. Read `RULES.md` for the engineering and mentoring workflow.
-2. Read `PRD.md` for product requirements.
-3. Read `ARCHITECTURE.md` and `DESIGN.md` for the current technical direction and implementation details.
-4. Read `MEMORY.md` for the last known project state.
-5. Read `TASKS.md` to identify completed work and the next action.
-6. Inspect the latest GitHub source and local changes before making assumptions.
-7. Continue from the first incomplete task without repeating completed phases.
-
-Follow the workflow:
-
-**Understand → Implement → Verify → Review → Document → Checkpoint → Stop.**
-
-Do not jump ahead or mark work complete without verification.
+1. Save this updated `MEMORY
