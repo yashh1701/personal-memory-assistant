@@ -223,12 +223,12 @@ The remote files were inspected through GitHub. The documentation describes the 
 
 The remaining work is limited to final review and accurate documentation status.
 
-- [ ] Update `MEMORY.md` and `TASKS.md` so their status reflects the latest documentation push.
-- [ ] Push the corrected documentation.
-- [ ] Verify the corrected files on GitHub.
-- [ ] Review the final Phase 5 checklist.
-- [ ] Confirm the local Git working tree state.
-- [ ] Close Phase 5 only after the final review is complete.
+- [x] Update `MEMORY.md` and `TASKS.md` so their status reflects the latest documentation push.
+- [x] Push the corrected documentation.
+- [x] Verify the corrected files on GitHub.
+- [x] Review the final Phase 5 checklist.
+- [x] Confirm the local Git working tree state.
+- [x] Close Phase 5 only after the final review is complete.
 
 The core persistence implementation and initial test run are complete according to the current evidence.
 

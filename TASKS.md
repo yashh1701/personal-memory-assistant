@@ -107,10 +107,10 @@ The roadmap is provisional. Later phases may be divided or reordered when requir
 - [x] Push the six documentation files to the `main` branch.
 - [x] Verify that all six files exist on GitHub.
 - [x] Review the core source files against the documentation.
-- [ ] Update `MEMORY.md` with the latest verified documentation status.
-- [ ] Update this file to reflect the final Phase 5 checkpoint.
-- [ ] Commit and push the documentation status corrections.
-- [ ] Verify the corrected documents on GitHub.
+- [x] Update `MEMORY.md` with the latest verified documentation status.
+- [x] Update this file to reflect the final Phase 5 checkpoint.
+- [x] Commit and push the documentation status corrections.
+- [x] Verify the corrected documents on GitHub.
 
 ### 7.4 Final Review
 
