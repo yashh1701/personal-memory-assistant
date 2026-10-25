@@ -18,7 +18,10 @@ public class Memory {
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
+    @Column(nullable = false, updatable = false)
     private Instant createdAt;
+
+    @Column(nullable = false)
     private Instant  updatedAt;
 
     // Required by JPA

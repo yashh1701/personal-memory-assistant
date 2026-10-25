@@ -13,6 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import jakarta.persistence.EntityManager;
+
 @SpringBootTest
 @Transactional
 public class MemoryServiceIntegrationTest {
@@ -22,6 +24,9 @@ public class MemoryServiceIntegrationTest {
 
     @Autowired
     private MemoryRepository memoryRepository;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @Test
     void shouldCreateAndRetrieveMemory() {
@@ -33,6 +38,8 @@ public class MemoryServiceIntegrationTest {
 
         // Assert that PostgreSQL-generated ID was assigned
         assertNotNull(savedMemory.getId());
+        entityManager.flush();
+        entityManager.clear();
 
         // Verify that the memory can be retrieved
         assertTrue(
