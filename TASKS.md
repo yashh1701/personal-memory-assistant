@@ -119,11 +119,11 @@ The roadmap is provisional. Later phases may be divided or reordered when requir
 - [x] Review the integration-test source.
 - [x] Review database configuration and Maven dependencies.
 - [x] Confirm that the database password is referenced through an environment variable in the reviewed configuration.
-- [ ] Review and clean up minor source formatting issues if appropriate.
-- [ ] Rerun the relevant automated tests if code is changed.
-- [ ] Confirm the final local Git state.
-- [ ] Confirm the final documentation status.
-- [ ] Close Phase 5 after all acceptance criteria are satisfied.
+- [x] Review and clean up minor source formatting issues if appropriate.
+- [x] Rerun the relevant automated tests if code is changed.
+- [x] Confirm the final local Git state.
+- [x] Confirm the final documentation status.
+- [x] Close Phase 5 after all acceptance criteria are satisfied.
 
 ### Phase 5 Acceptance Criteria
 

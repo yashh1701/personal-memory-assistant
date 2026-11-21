@@ -1,11 +1,13 @@
 package com.memoryassistant.entity;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.time.Instant;
 
 @Entity
 @Table(name = "memories")
+@Data
 public class Memory {
 
     @Id
