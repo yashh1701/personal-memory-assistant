@@ -70,7 +70,7 @@ The roadmap is provisional. Later phases may be divided or reordered when requir
 
 ## 7. Phase 5 — JPA and Database Modeling
 
-**Status:** IN PROGRESS
+**Status:** DONE
 
 ### 7.1 Entity and Persistence
 
@@ -141,7 +141,7 @@ Production readiness is not a Phase 5 acceptance criterion. Versioned database m
 
 ## 8. Phase 6 — Memory REST API
 
-**Status:** PENDING
+**Status:** DONE
 
 ### Planned tasks
 
