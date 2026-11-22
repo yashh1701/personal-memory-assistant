@@ -145,17 +145,17 @@ Production readiness is not a Phase 5 acceptance criterion. Versioned database m
 
 ### Planned tasks
 
-- [ ] Define memory API requirements and endpoint contracts.
-- [ ] Design the memory creation request DTO.
-- [ ] Design the memory response DTO.
-- [ ] Implement the create-memory endpoint.
-- [ ] Implement retrieval by identifier.
-- [ ] Implement update behavior.
-- [ ] Implement delete behavior.
-- [ ] Define consistent validation and not-found responses.
-- [ ] Add controller and API integration tests.
-- [ ] Document the endpoint contracts.
-- [ ] Verify the complete API workflow.
+- [x] Define memory API requirements and endpoint contracts.
+- [x] Design the memory creation request DTO.
+- [x] Design the memory response DTO.
+- [x] Implement the create-memory endpoint.
+- [x] Implement retrieval by identifier.
+- [x] Implement update behavior.
+- [x] Implement delete behavior.
+- [x] Define consistent validation and not-found responses.
+- [x] Add controller and API integration tests.
+- [x] Document the endpoint contracts.
+- [x] Verify the complete API workflow.
 
 ### Acceptance criteria
 
