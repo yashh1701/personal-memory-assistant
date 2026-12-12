@@ -21,9 +21,9 @@ Tasks should be marked complete only when their acceptance criteria have been ve
 | Phase 2 | First Running Spring Boot Application | DONE |
 | Phase 3 | Backend Web/API Foundation | DONE |
 | Phase 4 | Persistence and Database Foundation | DONE |
-| Phase 5 | JPA and Database Modeling | IN PROGRESS |
-| Phase 6 | Memory REST API | PENDING |
-| Phase 7 | Authentication and Authorization | PENDING |
+| Phase 5 | JPA and Database Modeling | DONE |
+| Phase 6 | Memory REST API | DONE |
+| Phase 7 | Authentication and Authorization | IN PROGRESS |
 | Phase 8 | Memory Search and Retrieval | PENDING |
 | Phase 9 | Python AI Service Foundation | PENDING |
 | Phase 10 | AI-Assisted Memory Retrieval | PENDING |

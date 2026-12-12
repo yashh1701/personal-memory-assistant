@@ -1,8 +1,10 @@
 package com.memoryassistant.service;
 
 import com.memoryassistant.entity.Memory;
+import com.memoryassistant.entity.User;
 import com.memoryassistant.exception.MemoryNotFoundException;
 import com.memoryassistant.repository.MemoryRepository;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -10,13 +12,11 @@ import org.springframework.util.StringUtils;
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class MemoryService {
 
     private final MemoryRepository memoryRepository;
-
-    public MemoryService(MemoryRepository memoryRepository) {
-        this.memoryRepository = memoryRepository;
-    }
+    private final CurrentUserService currentUserService;
 
     @Transactional
     public Memory createMemory(String title, String content) {
@@ -29,33 +29,40 @@ public class MemoryService {
             throw new IllegalArgumentException("Memory content must not be blank");
         }
 
+        User currentUser = currentUserService.getCurrentUser();
+
         Memory memory = new Memory(title, content);
+        memory.setUser(currentUser);
+
         return memoryRepository.save(memory);
 
     }
 
     public Memory getMemoryById(Long id) {
-        return memoryRepository.findById(id).orElseThrow(() -> new MemoryNotFoundException(id));
+        User currentUser = currentUserService.getCurrentUser();
+        return memoryRepository.findByIdAndUser(id, currentUser).orElseThrow(() -> new MemoryNotFoundException(id));
     }
 
     public List<Memory> getAllMemories() {
-        return memoryRepository.findAll();
+        User currentUser = currentUserService.getCurrentUser();
+        return memoryRepository.findAllByUser(currentUser);
     }
 
     @Transactional
     public Memory updateMemory(Long id, String title, String content) {
 
-        Memory memory = memoryRepository.findById(id).orElseThrow(() -> new MemoryNotFoundException(id));
+        User currentUser = currentUserService.getCurrentUser(); // retrieves the authenticated user's database entity.
+        Memory memory = memoryRepository.findByIdAndUser(id, currentUser).orElseThrow(() -> new MemoryNotFoundException(id)); // searches for the requested memory belonging to that user.
         memory.setTitle(title);
         memory.setContent(content);
-
         return memory;
     }
 
     @Transactional
     public void deleteMemory(Long id) {
 
-        Memory memory = memoryRepository.findById(id).orElseThrow(() -> new MemoryNotFoundException(id));
+        User currentUser = currentUserService.getCurrentUser();
+        Memory memory = memoryRepository.findByIdAndUser(id, currentUser).orElseThrow(() -> new MemoryNotFoundException(id));
         memoryRepository.delete(memory);
     }
 }
