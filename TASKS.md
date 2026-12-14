@@ -169,16 +169,16 @@ Phase 6 should start only after Phase 5 is signed off.
 
 ## 9. Phase 7 — Authentication and Authorization
 
-**Status:** PENDING
+**Status:** DONE
 
 ### Planned tasks
 
-- [ ] Define user identity and memory ownership.
-- [ ] Select an authentication approach.
-- [ ] Implement authentication and authorization.
-- [ ] Enforce access checks on memory operations.
-- [ ] Add tests for unauthorized and cross-user access.
-- [ ] Document security boundaries.
+- [x] Define user identity and memory ownership.
+- [x] Select an authentication approach.
+- [x] Implement authentication and authorization.
+- [x] Enforce access checks on memory operations.
+- [x] Add tests for unauthorized and cross-user access.
+- [x] Document security boundaries.
 
 The implementation approach will be selected after the requirements and trade-offs are reviewed.
 
