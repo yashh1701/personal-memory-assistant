@@ -49,19 +49,15 @@ class MemoryServiceIntegrationTest {
 
         User user = new User();
         user.setUsername(TEST_USERNAME);
+        user.setEmail("memory_service_test@example.com");
         user.setPassword("test-password");
 
         userRepository.save(user);
 
         UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                        TEST_USERNAME,
-                        null,
-                        List.of(new SimpleGrantedAuthority("USER"))
-                );
+                new UsernamePasswordAuthenticationToken(TEST_USERNAME,null,List.of(new SimpleGrantedAuthority("USER")));
 
-        SecurityContextHolder.getContext()
-                .setAuthentication(authentication);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 
     @AfterEach

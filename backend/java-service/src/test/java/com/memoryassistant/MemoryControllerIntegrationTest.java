@@ -64,11 +64,13 @@ public class MemoryControllerIntegrationTest {
         // Create first test user.
         User yash = new User();
         yash.setUsername(YASH_USERNAME);
+        yash.setEmail("yash_test@example.com");
         yash.setPassword(passwordEncoder.encode(TEST_PASSWORD));
 
         // Create second test user.
         User rahul = new User();
         rahul.setUsername(RAHUL_USERNAME);
+        rahul.setEmail("rahul_test@example.com");
         rahul.setPassword(passwordEncoder.encode(TEST_PASSWORD));
 
         userRepository.save(yash);
