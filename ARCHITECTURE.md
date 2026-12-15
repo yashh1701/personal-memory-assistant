@@ -2,295 +2,704 @@
 
 ## 1. Purpose
 
-This document describes the high-level architecture of the Personal Memory Assistant AI project, including component responsibilities, communication boundaries, data flow, and planned evolution.
+This document describes the architecture of the Personal Memory Assistant AI project.
 
-The architecture is designed to support incremental development: first establish reliable memory persistence, then add retrieval capabilities, and finally integrate AI-assisted retrieval.
+The system is designed to securely store, manage, search, and retrieve personal memories using natural language.
 
-**Status:** Initial architecture
-**Version:** 1.0
+The architecture is being developed incrementally. The current implementation focuses on the Java backend, authentication, authorization, and relational persistence.
 
-## 2. Architecture Principles
+Future phases will introduce AI-powered retrieval using Python, embeddings, vector search, and LLM integration.
 
-The system follows these principles:
+---
 
-1. **Separation of concerns:** API handling, business logic, persistence, and AI responsibilities remain distinct.
-2. **Simple first:** Start with the smallest architecture that satisfies current requirements.
-3. **Explicit boundaries:** The Java backend owns core application rules and memory persistence.
-4. **Data integrity:** PostgreSQL is the source of truth for stored memory records.
-5. **Testability:** Components should be testable independently where practical.
-6. **Privacy by design:** Memory content and credentials must be protected.
-7. **Incremental evolution:** Introduce additional infrastructure only when a requirement justifies it.
+## 2. Current Architecture Status
 
-## 3. High-Level Architecture
+| Component | Status |
+|---|---|
+| Java Spring Boot backend | Implemented |
+| REST API foundation | Implemented |
+| PostgreSQL database | Implemented |
+| JPA entity and repository layer | Implemented |
+| Memory CRUD APIs | Implemented |
+| User registration | Implemented |
+| User login | Implemented |
+| BCrypt password hashing | Implemented |
+| JWT authentication | Implemented |
+| Stateless security | Implemented |
+| User-specific memory authorization | Implemented |
+| Keyword-based memory search | Planned |
+| Advanced PostgreSQL search | Planned |
+| Python AI service | Planned |
+| Embedding generation | Planned |
+| Vector search | Planned |
+| LLM-based retrieval | Planned |
 
-### 3.1 Current Foundation
+---
+
+## 3. Architecture Principles
+
+The project follows these principles:
+
+1. **Separation of concerns:** Each layer has a clearly defined responsibility.
+2. **Security first:** User data must only be accessible to its owner.
+3. **API-driven design:** Backend functionality is exposed through REST APIs.
+4. **Maintainability:** Business logic is separated from controllers and persistence.
+5. **Incremental development:** Add complexity only when requirements justify it.
+6. **Scalability:** Keep the architecture ready for future AI-service integration.
+7. **Data ownership:** Every memory belongs to an authenticated user.
+8. **Testability:** Important business and security behavior must be testable.
+
+---
+
+## 4. Current High-Level Architecture
 
 ```text
-Client / API Consumer
-        |
-        | HTTP request
-        v
-Spring MVC Controller
-        |
-        v
-Service Layer
-        |
-        v
-Spring Data JPA Repository
-        |
-        v
-PostgreSQL Database
+                 Client Application
+                         |
+                         |
+                    HTTPS / REST
+                         |
+                         v
+              Spring Boot Java Backend
+                         |
+              Spring Security Filter Chain
+                         |
+                JWT Authentication
+                         |
+                         v
+                  REST Controllers
+                         |
+                         v
+                    Services
+                         |
+                         v
+                   Repositories
+                         |
+                         v
+                     Hibernate
+                         |
+                         v
+                    PostgreSQL
+                    /        \
+                 Users      Memories
 ```
 
-The current Java service provides the initial backend foundation. The memory entity, repository, service logic, validation, and PostgreSQL integration form the core persistence path.
+The client communicates with the Java backend through REST APIs.
 
-### 3.2 Planned AI-Enabled Architecture
+Spring Security validates authentication before protected requests reach the application controllers.
 
-```text
-Client / API Consumer
-        |
-        v
-Java Spring Boot Backend
-        |
-        +---- Application rules and access control
-        |
-        +---- Memory persistence ------> PostgreSQL
-        |
-        +---- AI service integration
-                     |
-                     v
-              Python / FastAPI
-                     |
-                     +---- Retrieval and orchestration
-                     |
-                     +---- Embedding model
-                     |
-                     +---- LLM provider
-```
+The service layer performs business operations, while repositories handle database access.
 
-This is a target direction, not a description of fully implemented functionality. The communication protocol, authentication between services, retrieval strategy, and model provider will be decided before AI integration.
+PostgreSQL stores user accounts and memories.
 
-## 4. Component Responsibilities
+---
 
-### 4.1 Java Backend
+## 5. Backend Architecture
 
-**Technology:** Java 21 and Spring Boot
+The Java backend follows a layered architecture.
 
-Responsibilities:
+### 5.1 Controller Layer
 
-- Expose REST endpoints.
-- Validate API requests.
-- Apply application and business rules.
-- Coordinate persistence operations.
-- Return consistent API responses and errors.
-- Enforce authentication and authorization when introduced.
-- Integrate with the AI service when that capability is implemented.
+**Responsibility:**
 
-### 4.2 Controller Layer
+- Receive HTTP requests.
+- Validate incoming request DTOs.
+- Call service-layer methods.
+- Return appropriate HTTP responses.
 
-The controller layer handles HTTP requests and responses.
+Current controllers:
 
-Responsibilities:
+- `AuthController`
+- `MemoryController`
 
-- Map endpoints to application operations.
-- Receive and validate request data.
-- Delegate business operations to services.
-- Return suitable HTTP status codes and response DTOs.
+Controllers should not contain database queries or complex business logic.
 
-Controllers should not contain database queries or complex business rules.
+### 5.2 Service Layer
 
-### 4.3 Service Layer
+**Responsibility:**
 
-The service layer contains application-level business logic.
-
-Responsibilities:
-
-- Validate memory-related business rules.
+- Implement business rules.
 - Coordinate repository operations.
-- Define transaction boundaries where needed.
-- Handle application-level decisions independently of HTTP details.
+- Enforce application-level behavior.
+- Work with the authenticated user's identity.
 
-### 4.4 Repository Layer
+Important services:
 
-The repository layer provides data-access operations through Spring Data JPA.
+- `MemoryService`
+- `RegistrationService`
+- `JwtService`
+- `CurrentUserService`
+- `UserDetailsServiceImpl`
+
+The service layer is independent of HTTP response formatting wherever practical.
+
+### 5.3 Repository Layer
+
+**Responsibility:**
+
+- Perform database operations.
+- Retrieve entities.
+- Apply user-specific query conditions.
+
+Current repositories:
+
+- `MemoryRepository`
+- `UserRepository`
+
+Spring Data JPA provides repository implementations at runtime.
+
+### 5.4 Entity Layer
+
+Entities represent persisted database objects.
+
+Current entities:
+
+- `User`
+- `Memory`
+
+Hibernate maps these entities to PostgreSQL tables.
+
+### 5.5 DTO Layer
+
+DTOs define the API request and response structures.
+
+Examples:
+
+- `RegisterRequestDto`
+- `LoginRequestDto`
+- `AuthResponseDto`
+- Memory request and response DTOs.
+
+DTOs prevent direct exposure of persistence entities through API endpoints.
+
+### 5.6 Configuration Layer
+
+Configuration classes define application-wide behavior.
+
+Important configuration:
+
+- `SecurityConfig`
+- `JwtAuthenticationFilter`
+
+### 5.7 Exception Layer
+
+Centralized exception handling provides consistent API error responses.
+
+Current examples include:
+
+- `GlobalExceptionHandler`
+- `MemoryNotFoundException`
+
+---
+
+## 6. Authentication Architecture
+
+The application uses JWT bearer authentication with Spring Security.
+
+### 6.1 Registration Flow
+
+```text
+Client
+  |
+  | POST /api/auth/register
+  v
+AuthController
+  |
+  v
+RegistrationService
+  |
+  |-- Validate username, email, password
+  |
+  |-- Check existing username/email
+  |
+  |-- Encode password using BCrypt
+  |
+  v
+UserRepository
+  |
+  v
+PostgreSQL
+  |
+  v
+Registration Success
+```
+
+The password is never stored as plain text.
+
+The database stores the BCrypt-encoded password.
+
+### 6.2 Login Flow
+
+```text
+Client
+  |
+  | POST /api/auth/login
+  v
+AuthController
+  |
+  v
+AuthenticationManager
+  |
+  v
+UserDetailsService
+  |
+  v
+UserRepository
+  |
+  v
+Password Verification
+  |
+  v
+JwtService
+  |
+  v
+JWT Generation
+  |
+  v
+Client receives access token
+```
+
+The client uses the returned JWT for subsequent protected API requests.
+
+### 6.3 JWT Request Authentication Flow
+
+```text
+Client
+  |
+  | Authorization: Bearer <JWT>
+  v
+Spring Security Filter Chain
+  |
+  v
+JwtAuthenticationFilter
+  |
+  |-- Extract token
+  |-- Validate token signature and expiry
+  |-- Extract username
+  |-- Load user details
+  |-- Set SecurityContext
+  |
+  v
+Authorization Check
+  |
+  v
+Controller
+```
+
+If authentication is missing or invalid, access to protected endpoints is denied by Spring Security.
+
+The application uses stateless session management. Authentication is reconstructed from the bearer token for each request.
+
+---
+
+## 7. Authorization and Memory Ownership
+
+Authentication answers:
+
+**Who is making the request?**
+
+Authorization answers:
+
+**Is this user allowed to access the requested resource?**
+
+The application must enforce both.
+
+Every memory is associated with a user through a mandatory many-to-one relationship.
+
+```text
+User
+ |
+ | One user can have multiple memories
+ |
+ +---------- Memory 1
+ |
+ +---------- Memory 2
+ |
+ +---------- Memory 3
+```
+
+The authenticated user's identity is obtained from the Spring Security context through `CurrentUserService`.
+
+The application does not trust a user ID supplied by the client to establish memory ownership.
+
+### Ownership-aware repository operations
+
+```java
+Optional<Memory> findByIdAndUser(Long id, User user);
+
+List<Memory> findAllByUser(User user);
+```
+
+These queries ensure that memory retrieval, updating, and deletion are restricted to the authenticated owner.
+
+This helps prevent Broken Object Level Authorization (BOLA), also commonly associated with IDOR-style vulnerabilities.
+
+---
+
+## 8. Database Architecture
+
+The current database is PostgreSQL.
+
+### 8.1 User Table
+
+The user entity contains:
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| username | Unique login identifier |
+| email | Unique email address |
+| password | BCrypt-encoded password |
+
+### 8.2 Memory Table
+
+The memory entity contains:
+
+| Field | Purpose |
+|---|---|
+| id | Primary key |
+| title | Memory title |
+| content | Memory content |
+| created_at | Creation timestamp |
+| updated_at | Last update timestamp |
+| user_id | Foreign key to the owning user |
+
+### 8.3 Relationship
+
+```text
+users
+-----
+id (PK)
+username
+email
+password
+
+       1
+       |
+       |
+       | Many-to-One relationship
+       |
+       *
+memories
+--------
+id (PK)
+title
+content
+created_at
+updated_at
+user_id (FK)
+```
+
+The `user_id` foreign key establishes memory ownership.
+
+### 8.4 Persistence Flow
+
+```text
+Controller
+    |
+    v
+Service
+    |
+    v
+Repository
+    |
+    v
+Spring Data JPA
+    |
+    v
+Hibernate
+    |
+    v
+PostgreSQL
+```
+
+Hibernate handles entity-to-table mapping and SQL generation.
+
+For production database schema management, introduce Flyway or Liquibase rather than relying on automatic schema updates.
+
+---
+
+## 9. Current REST API Architecture
+
+### Authentication APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Authenticate and receive JWT |
+
+### Memory APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/memories` | Create a memory |
+| GET | `/api/memories/{id}` | Retrieve one memory |
+| GET | `/api/memories` | Retrieve the authenticated user's memories |
+| PUT | `/api/memories/{id}` | Update an owned memory |
+| DELETE | `/api/memories/{id}` | Delete an owned memory |
+
+Memory endpoints require authentication.
+
+Authentication endpoints are publicly accessible so users can register and log in.
+
+---
+
+## 10. Security Architecture
+
+Current security measures include:
+
+- BCrypt password hashing.
+- JWT-based authentication.
+- Token signature and expiry validation.
+- Stateless session management.
+- Protected memory endpoints.
+- User-specific repository queries.
+- Server-derived memory ownership.
+- Externalized database credentials and JWT secret.
+
+CSRF protection is currently disabled for the bearer-token API design. This decision depends on how credentials are transported. If authentication later moves to automatically attached cookies, CSRF protection must be reconsidered.
+
+CORS configuration, rate limiting, security headers, refresh-token handling, key rotation, and production-grade authentication error handling require further review before production deployment.
+
+---
+
+## 11. Future Search and Retrieval Architecture
+
+The next phase introduces memory search.
+
+The first implementation should evaluate PostgreSQL-based search before introducing semantic retrieval.
+
+Potential flow:
+
+```text
+Client
+  |
+  | Search request
+  v
+MemoryController
+  |
+  v
+MemoryService
+  |
+  v
+MemoryRepository
+  |
+  v
+PostgreSQL Search
+  |
+  v
+Filtered Memory Results
+  |
+  v
+Client
+```
+
+Search must always be scoped to the authenticated user.
+
+Potential search approaches:
+
+- Exact matching.
+- Case-insensitive matching.
+- Partial keyword matching.
+- PostgreSQL full-text search.
+
+The final choice should follow requirements and testing rather than introducing unnecessary complexity.
+
+---
+
+## 12. Future AI Architecture
+
+AI capabilities will be added in later phases.
+
+The planned direction is:
+
+```text
+                 Client Application
+                         |
+                         v
+                Java Spring Boot API
+                         |
+                 Authentication
+                         |
+                  Memory Service
+                         |
+                         v
+                 Python AI Service
+                         |
+              Embedding Generation
+                         |
+                         v
+                Vector Search Layer
+                         |
+                         v
+                   PostgreSQL
+                         |
+                         v
+                  Retrieved Context
+                         |
+                         v
+                       LLM
+                         |
+                         v
+                 Generated Response
+                         |
+                         v
+                       Client
+```
+
+This is a conceptual future architecture, not the current implementation.
+
+### 12.1 Java Backend
 
 Responsibilities:
 
-- Save and retrieve memory entities.
-- Provide standard database operations.
-- Support future queries as search requirements are introduced.
+- User authentication and authorization.
+- Memory CRUD operations.
+- User and memory data ownership.
+- API entry point.
+- Coordination with the AI service.
 
-Repository interfaces should not become a place for HTTP handling or AI orchestration.
+### 12.2 Python AI Service
 
-### 4.5 Entity Layer
+Planned responsibilities:
 
-The entity layer represents persisted domain data.
+- Embedding generation.
+- Semantic retrieval.
+- Retrieval orchestration.
+- LLM integration.
+- AI-specific processing.
 
-The initial `Memory` entity includes:
+FastAPI is the planned framework.
 
-- `id`
-- `title`
-- `content`
-- `createdAt`
-- `updatedAt`
+### 12.3 Embedding Layer
 
-JPA annotations define the mapping between the Java entity and the database table.
+Embeddings represent text as numerical vectors.
 
-API request and response models should be designed separately from persistence entities when the API requires them.
+They enable similarity-based retrieval instead of relying only on exact keyword matching.
 
-### 4.6 PostgreSQL
+### 12.4 Vector Search
 
-PostgreSQL is the relational source of truth for core memory records.
+Vector search will help identify memories that are semantically related to a user's query.
 
-Responsibilities:
+PostgreSQL with pgvector is under consideration. The final decision will depend on requirements and evaluation.
 
-- Persist memory data.
-- Enforce database constraints.
-- Provide transactional data operations.
-- Support structured queries and future retrieval requirements.
+### 12.5 LLM Layer
 
-Schema changes are currently managed through the development configuration. A versioned migration approach must be established before production deployment.
+The LLM will use retrieved memories as context to answer natural-language questions.
 
-### 4.7 Future Python AI Service
+The system should ground answers in retrieved information and clearly handle cases where relevant information is not available.
 
-**Planned technology:** Python and FastAPI
+---
 
-Potential responsibilities:
+## 13. Testing Architecture
 
-- Coordinate retrieval and language-model operations.
-- Generate embeddings when required.
-- Retrieve relevant memories.
-- Construct prompts using retrieved context.
-- Validate or structure model responses.
-- Return AI-assisted results to the Java backend.
+Testing is required at multiple layers.
 
-The Java/Python service boundary and ownership of AI-related data will be documented before this component is implemented.
+### Current Testing
 
-### 4.8 Future AI and Retrieval Components
+- Spring application context tests.
+- Memory service integration tests.
+- Memory controller integration tests.
+- CRUD behavior.
+- Authentication requirements.
+- User ownership checks.
+- Cross-user access protection.
 
-Potential components include:
+The latest reported test result was 19 tests passing with no failures or errors.
 
-- Embedding models.
-- Vector similarity search using PostgreSQL with pgvector, subject to evaluation.
-- A language model provider.
-- Retrieval evaluation and answer-grounding checks.
+### Future Testing
 
-These components are not required for the initial persistence foundation.
+- Registration and login integration tests.
+- Invalid and expired JWT tests.
+- Duplicate registration tests.
+- Search correctness tests.
+- Pagination and sorting tests.
+- User isolation tests for search.
+- AI retrieval evaluation.
+- Embedding quality evaluation.
+- LLM response grounding checks.
+- Prompt regression tests.
+- Latency and cost measurements.
 
-## 5. Main Data Flows
+---
 
-### 5.1 Store a Memory
+## 14. Deployment Architecture — Future
 
-1. A client submits a memory request.
-2. The controller receives and validates the request.
-3. The service applies business rules.
-4. The repository persists the entity through JPA.
-5. PostgreSQL stores the record.
-6. The application returns the appropriate response.
+The deployment design will be decided after the core features are complete.
 
-### 5.2 Retrieve a Memory
+Expected components:
 
-1. A client requests a memory by identifier.
-2. The controller delegates to the service.
-3. The service requests the record through the repository.
-4. PostgreSQL supplies the stored data through JPA.
-5. The application returns the memory or a suitable not-found response.
+- Java backend service.
+- Python AI service.
+- PostgreSQL database.
+- Secret management.
+- Logging and monitoring.
+- HTTPS and reverse proxy.
+- CI/CD pipeline.
 
-The exact public endpoints and response DTOs will be documented when the memory API is implemented.
+The deployment architecture should be kept simple until actual scaling or availability requirements justify additional infrastructure.
 
-### 5.3 Future AI-Assisted Retrieval
+---
 
-1. A client submits a natural-language question.
-2. The Java backend verifies access and coordinates the operation.
-3. The AI service retrieves relevant memory context.
-4. The language model generates a response grounded in that context.
-5. The result is returned to the client.
+## 15. Architectural Risks and Considerations
 
-The system must not treat unsupported model-generated statements as verified facts from stored memories.
+### Security
 
-## 6. Data Ownership and Boundaries
+- Prevent cross-user memory access.
+- Protect JWT signing secrets.
+- Avoid logging passwords or access tokens.
+- Validate all incoming requests.
+- Apply authorization to every memory operation.
 
-- **PostgreSQL:** Source of truth for persisted memory records.
-- **Java backend:** Owns core application rules and memory persistence operations.
-- **Python AI service:** Planned owner of AI orchestration and model-facing operations.
-- **External model provider:** Supplies model inference when configured.
+### Database
 
-Embedding storage, model-provider selection, and ownership of derived data remain subject to future design decisions.
+- Use database migrations.
+- Add appropriate indexes.
+- Plan backup and recovery.
+- Handle transaction boundaries and concurrent writes.
 
-## 7. Security and Privacy Boundaries
+### AI and Retrieval
 
-Before production use, the system must address:
+- Prevent unsupported answers.
+- Evaluate retrieval quality.
+- Protect personal data sent to external AI providers.
+- Handle unavailable AI services.
+- Measure token usage, latency, and cost.
 
-- Authentication and authorization.
-- Ownership checks for each user's memories.
-- Secure handling of database credentials and model API keys.
-- Input validation and safe error responses.
-- Protection against unauthorized data access.
-- Safe logging and monitoring of sensitive information.
-- Authentication and authorization between Java and Python services.
-- Retention and deletion of memory data.
+### Reliability
 
-No memory should be exposed to a user solely because its identifier is known.
+- Apply timeouts and controlled retries for external services.
+- Use structured error responses.
+- Add health checks and monitoring.
+- Avoid unnecessary service dependencies.
 
-## 8. Failure Handling
+---
 
-The design must account for:
+## 16. Architecture Evolution Roadmap
 
-- Invalid client requests.
-- Missing memory records.
-- Database connection failures.
-- Transaction failures.
-- AI service timeouts or unavailability.
-- Model-provider rate limits and errors.
-- Invalid or ungrounded model responses.
+| Phase | Focus | Status |
+|---|---|---|
+| Phase 1 | Project setup and Git | Complete |
+| Phase 2 | Spring Boot application | Complete |
+| Phase 3 | REST API foundation | Complete |
+| Phase 4 | Persistence foundation | Complete |
+| Phase 5 | JPA and database modeling | Complete |
+| Phase 6 | Memory REST API | Complete |
+| Phase 7 | Authentication and authorization | Implementation complete |
+| Phase 8 | Memory search and retrieval | Next |
+| Phase 9 | Python AI service foundation | Planned |
+| Phase 10 | AI-assisted memory retrieval | Planned |
+| Phase 11 | Evaluation and production hardening | Planned |
+| Phase 12 | Deployment and operational readiness | Planned |
 
-Failures should be handled at the appropriate layer, with useful error responses and without exposing internal secrets or sensitive implementation details.
+---
 
-AI failures should not corrupt persisted memories.
+## 17. Architecture Maintenance Rules
 
-## 9. Deployment Direction
-
-The initial development environment uses a local Java backend and PostgreSQL database.
-
-Future deployment decisions must address:
-
-- Application configuration and secret management.
-- Database migrations and backups.
-- HTTPS and access control.
-- Health checks and observability.
-- Service timeouts and graceful failure handling.
-- Resource usage, availability, and cost.
-
-Containerization, cloud hosting, caching, queues, and additional infrastructure will be introduced only when deployment or workload requirements justify them.
-
-## 10. Testing Strategy
-
-The architecture supports multiple testing levels:
-
-- **Unit tests:** Validate isolated business rules.
-- **Integration tests:** Verify service, repository, JPA, and database behavior.
-- **API tests:** Verify HTTP contracts, validation, and error responses.
-- **AI evaluation tests:** Later measure retrieval relevance, groundedness, latency, and cost.
-- **Failure tests:** Verify behavior during database, AI-service, and provider failures.
-
-Tests must distinguish deterministic application behavior from probabilistic model output.
-
-## 11. Architectural Evolution
-
-The architecture will evolve in stages:
-
-1. Establish the Java application and database foundation.
-2. Complete memory persistence and REST APIs.
-3. Introduce authentication and user-specific access control.
-4. Add basic search and evaluate retrieval requirements.
-5. Introduce AI-assisted retrieval and the Python service.
-6. Evaluate embeddings, vector search, and model providers.
-7. Add production hardening, observability, deployment, and performance improvements.
-
-Each stage should be implemented and verified before adding unnecessary complexity.
-
-## 12. Document Maintenance
-
-Update this document when a major component, service boundary, data flow, technology decision, or deployment strategy changes.
-
-Keep the current architecture distinct from planned architecture so the document remains an accurate representation of the project.
+1. Update this document when architecture decisions change.
+2. Clearly distinguish implemented components from planned components.
+3. Avoid documenting conceptual components as implemented features.
+4. Keep security and data ownership requirements explicit.
+5. Prefer simple architecture until requirements justify complexity.
+6. Review architecture before introducing new infrastructure or dependencies.
+7. Keep architecture aligned with the actual repository implementation.

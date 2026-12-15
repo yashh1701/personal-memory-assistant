@@ -1,281 +1,481 @@
-# Project Roadmap and Task Tracker — Personal Memory Assistant AI
+# Project Tasks — Personal Memory Assistant AI
 
-## 1. Purpose
+## 1. Project Overview
 
-This document tracks project phases, completed work, pending tasks, and verification checkpoints.
+**Project:** Personal Memory Assistant AI
 
-Tasks should be marked complete only when their acceptance criteria have been verified. Planned functionality must remain distinct from implemented functionality.
+**Repository:** https://github.com/yashh1701/personal-memory-assistant
 
-### Status Definitions
+**Current development status:** Phase 7 implementation complete.
 
-- **DONE** — Implemented and verified.
-- **IN PROGRESS** — Currently being implemented or reviewed.
-- **PENDING** — Not yet started.
-- **BLOCKED** — Cannot proceed until a dependency or issue is resolved.
+**Next phase:** Phase 8 — Memory Search and Retrieval.
 
-## 2. Phase Overview
+Development follows an incremental approach:
+
+**UNDERSTAND → DESIGN → IMPLEMENT → TEST → DOCUMENT → VERIFY → CHECKPOINT**
+
+Do not move to the next meaningful step until the current checkpoint is completed.
+
+---
+
+## 2. Phase Status Overview
 
 | Phase | Description | Status |
 |---|---|---|
-| Phase 1 | Project Setup and Git Foundation | DONE |
-| Phase 2 | First Running Spring Boot Application | DONE |
-| Phase 3 | Backend Web/API Foundation | DONE |
-| Phase 4 | Persistence and Database Foundation | DONE |
-| Phase 5 | JPA and Database Modeling | DONE |
-| Phase 6 | Memory REST API | DONE |
-| Phase 7 | Authentication and Authorization | IN PROGRESS |
-| Phase 8 | Memory Search and Retrieval | PENDING |
-| Phase 9 | Python AI Service Foundation | PENDING |
-| Phase 10 | AI-Assisted Memory Retrieval | PENDING |
-| Phase 11 | Evaluation and Production Hardening | PENDING |
-| Phase 12 | Deployment and Operational Readiness | PENDING |
+| Phase 1 | Project Setup and Git Foundation | Complete |
+| Phase 2 | First Running Spring Boot Application | Complete |
+| Phase 3 | Backend Web/API Foundation | Complete |
+| Phase 4 | Persistence and Database Foundation | Complete |
+| Phase 5 | JPA and Database Modeling | Complete |
+| Phase 6 | Memory REST API | Complete |
+| Phase 7 | Authentication and Authorization | Implementation complete |
+| Phase 8 | Memory Search and Retrieval | Pending |
+| Phase 9 | Python AI Service Foundation | Pending |
+| Phase 10 | AI-Assisted Memory Retrieval | Pending |
+| Phase 11 | Evaluation and Production Hardening | Pending |
+| Phase 12 | Deployment and Operational Readiness | Pending |
 
-The roadmap is provisional. Later phases may be divided or reordered when requirements and technical decisions become clearer.
+---
 
-## 3. Phase 1 — Project Setup and Git Foundation
+# 3. Completed Phases
 
-**Status:** DONE
+## Phase 1 — Project Setup and Git Foundation
 
-- [x] Establish the project repository.
-- [x] Establish the initial development workflow.
-- [x] Introduce Git-based change tracking.
+**Status:** Complete
 
-## 4. Phase 2 — First Running Spring Boot Application
+Tasks:
 
-**Status:** DONE
+- [x] Define project objective.
+- [x] Create GitHub repository.
+- [x] Establish initial project structure.
+- [x] Configure Git.
+- [x] Create initial documentation.
+- [x] Establish development workflow.
 
-- [x] Create the Java Spring Boot application.
-- [x] Run the application locally.
-- [x] Verify the application startup process.
+## Phase 2 — First Running Spring Boot Application
 
-## 5. Phase 3 — Backend Web/API Foundation
+**Status:** Complete
 
-**Status:** DONE
+Tasks:
 
-- [x] Establish the initial REST API foundation.
-- [x] Introduce request and response DTOs.
+- [x] Set up Java development environment.
+- [x] Create Spring Boot application.
+- [x] Configure Maven.
+- [x] Understand the main application class.
+- [x] Run the application successfully.
+- [x] Verify Spring Boot startup.
+
+## Phase 3 — Backend Web/API Foundation
+
+**Status:** Complete
+
+Tasks:
+
+- [x] Understand REST API fundamentals.
+- [x] Configure Spring MVC.
+- [x] Create controller layer.
+- [x] Create service layer.
+- [x] Understand dependency injection.
+- [x] Create request and response DTOs.
+- [x] Implement request validation.
+- [x] Add centralized exception handling.
+- [x] Understand HTTP methods and status codes.
+
+## Phase 4 — Persistence and Database Foundation
+
+**Status:** Complete
+
+Tasks:
+
+- [x] Understand relational databases.
+- [x] Configure PostgreSQL.
+- [x] Configure database connection.
+- [x] Add Spring Data JPA.
+- [x] Understand Hibernate.
+- [x] Configure JPA properties.
+- [x] Verify database connectivity.
+- [x] Understand entity persistence.
+
+## Phase 5 — JPA and Database Modeling
+
+**Status:** Complete
+
+Tasks:
+
+- [x] Understand entity lifecycle.
+- [x] Create Memory entity.
+- [x] Configure primary key generation.
+- [x] Configure entity-to-table mapping.
+- [x] Add creation and update timestamps.
+- [x] Create MemoryRepository.
+- [x] Understand JpaRepository.
+- [x] Implement initial persistence operations.
+- [x] Configure `spring.jpa.open-in-view=false`.
+- [x] Add integration tests.
+- [x] Verify database operations.
+
+## Phase 6 — Memory REST API
+
+**Status:** Complete
+
+Tasks:
+
+- [x] Design memory request DTOs.
+- [x] Design memory response DTO.
+- [x] Implement memory creation.
+- [x] Implement memory retrieval by ID.
+- [x] Implement retrieval of all memories.
+- [x] Implement memory update.
+- [x] Implement memory deletion.
 - [x] Add request validation.
 - [x] Add centralized exception handling.
-- [x] Introduce service-layer separation.
-- [x] Verify the relevant API behavior.
+- [x] Verify HTTP status codes.
+- [x] Add controller integration tests.
+- [x] Add service integration tests.
+- [x] Verify CRUD operations.
 
-## 6. Phase 4 — Persistence and Database Foundation
+## Phase 7 — Authentication and Authorization
 
-**Status:** DONE
+**Status:** Implementation complete
 
-- [x] Configure PostgreSQL connectivity.
-- [x] Configure Spring Data JPA and Hibernate.
-- [x] Verify database connectivity during application startup.
-- [x] Establish the initial persistence configuration.
+### User Management
 
-## 7. Phase 5 — JPA and Database Modeling
+- [x] Add Spring Security dependency.
+- [x] Create User entity.
+- [x] Configure username uniqueness.
+- [x] Add email field and uniqueness.
+- [x] Create UserRepository.
+- [x] Implement UserDetailsService.
+- [x] Understand Spring Security authentication.
 
-**Status:** DONE
+### Password Security
 
-### 7.1 Entity and Persistence
+- [x] Configure BCrypt PasswordEncoder.
+- [x] Hash passwords before database storage.
+- [x] Avoid storing plain-text passwords.
 
-- [x] Understand entities, tables, JPA, and Hibernate.
-- [x] Create the `Memory` entity.
-- [x] Map the entity to the `memories` table.
-- [x] Define the primary identifier and required columns.
-- [x] Add creation and update timestamp callbacks.
-- [x] Create `MemoryRepository`.
-- [x] Implement memory creation and input validation.
-- [x] Add entity getters.
-- [x] Configure `spring.jpa.open-in-view=false`.
-- [x] Verify persistence and retrieval through integration testing.
+### Registration
 
-### 7.2 Verification
+- [x] Create RegisterRequestDto.
+- [x] Add username validation.
+- [x] Add email validation.
+- [x] Add password length validation.
+- [x] Implement RegistrationService.
+- [x] Implement registration API.
+- [x] Verify successful registration.
 
-- [x] Compile the application successfully.
-- [x] Run the available automated tests.
-- [x] Record the previously reported result: 4 tests, 0 failures, 0 errors, 0 skipped.
-- [x] Commit and push the entity getter change.
-- [x] Verify the updated entity on GitHub.
+### Login and JWT
 
-**Verification note:** The four-test result is from the latest previously reported local test run. Rerun tests after code changes; the documentation updates themselves do not establish a new test result.
+- [x] Create LoginRequestDto.
+- [x] Create AuthResponseDto.
+- [x] Configure AuthenticationManager.
+- [x] Implement JwtService.
+- [x] Generate JWT after successful login.
+- [x] Configure JWT expiration.
+- [x] Validate JWT signature and expiration.
+- [x] Understand bearer-token authentication.
 
-### 7.3 Project Documentation
+### Security Filter
 
-- [x] Create the six root documentation files.
-- [x] Populate `PRD.md`.
-- [x] Populate `ARCHITECTURE.md`.
-- [x] Populate `DESIGN.md`.
-- [x] Populate `MEMORY.md`.
-- [x] Populate `RULES.md`.
-- [x] Populate `TASKS.md`.
-- [x] Push the six documentation files to the `main` branch.
-- [x] Verify that all six files exist on GitHub.
-- [x] Review the core source files against the documentation.
-- [x] Update `MEMORY.md` with the latest verified documentation status.
-- [x] Update this file to reflect the final Phase 5 checkpoint.
-- [x] Commit and push the documentation status corrections.
-- [x] Verify the corrected documents on GitHub.
+- [x] Implement JwtAuthenticationFilter.
+- [x] Extract bearer token from Authorization header.
+- [x] Validate incoming JWT.
+- [x] Load authenticated user details.
+- [x] Populate SecurityContext.
+- [x] Configure filter order.
 
-### 7.4 Final Review
+### Authorization and Ownership
 
-- [x] Review the `Memory` entity and repository on GitHub.
-- [x] Review service validation and transaction annotations.
-- [x] Review the integration-test source.
-- [x] Review database configuration and Maven dependencies.
-- [x] Confirm that the database password is referenced through an environment variable in the reviewed configuration.
-- [x] Review and clean up minor source formatting issues if appropriate.
-- [x] Rerun the relevant automated tests if code is changed.
-- [x] Confirm the final local Git state.
-- [x] Confirm the final documentation status.
-- [x] Close Phase 5 after all acceptance criteria are satisfied.
+- [x] Configure protected memory endpoints.
+- [x] Configure public authentication endpoints.
+- [x] Configure stateless session management.
+- [x] Implement CurrentUserService.
+- [x] Associate created memories with authenticated users.
+- [x] Add ownership-aware repository queries.
+- [x] Restrict retrieval to the current user.
+- [x] Restrict updates to the current user.
+- [x] Restrict deletion to the current user.
+- [x] Verify cross-user memory isolation.
 
-### Phase 5 Acceptance Criteria
+### Testing and Verification
 
-Phase 5 can be closed when:
+- [x] Run Maven compilation.
+- [x] Run application tests.
+- [x] Run memory service integration tests.
+- [x] Run memory controller integration tests.
+- [x] Verify user-specific access.
+- [x] Verify cross-user access restrictions.
+- [x] Verify latest reported test suite: 19 tests, 0 failures, 0 errors, 0 skipped.
 
-1. The entity and repository are consistent with the intended data model.
-2. Memory creation and input validation are verified.
-3. Relevant automated tests pass.
-4. The development database configuration is understood and documented.
-5. All six project documents are accurate and synchronized with the repository.
-6. Documentation corrections are pushed and verified.
-7. No unresolved Phase 5 issue remains.
+### Remaining Security Improvements
 
-Production readiness is not a Phase 5 acceptance criterion. Versioned database migrations and other production-hardening work remain planned for a later phase.
+These are follow-up hardening tasks, not reasons to mark the existing implementation incomplete.
 
-## 8. Phase 6 — Memory REST API
+- [ ] Add dedicated registration integration tests.
+- [ ] Add dedicated login integration tests.
+- [ ] Test invalid and expired JWT scenarios.
+- [ ] Handle duplicate registration with a custom exception and HTTP 409.
+- [ ] Review authentication error responses for consistent HTTP 401 behavior.
+- [ ] Review authorization error responses for consistent HTTP 403 behavior.
+- [ ] Review email and username normalization.
+- [ ] Review transaction boundaries in registration.
+- [ ] Introduce database migrations.
+- [ ] Review production JWT secret management and rotation.
 
-**Status:** DONE
+---
 
-### Planned tasks
+# 4. Current Documentation Synchronization
 
-- [x] Define memory API requirements and endpoint contracts.
-- [x] Design the memory creation request DTO.
-- [x] Design the memory response DTO.
-- [x] Implement the create-memory endpoint.
-- [x] Implement retrieval by identifier.
-- [x] Implement update behavior.
-- [x] Implement delete behavior.
-- [x] Define consistent validation and not-found responses.
-- [x] Add controller and API integration tests.
-- [x] Document the endpoint contracts.
-- [x] Verify the complete API workflow.
+The following documents must reflect the implemented Phase 7 functionality.
 
-### Acceptance criteria
+- [ ] Update `DESIGN.md`.
+- [ ] Update `MEMORY.md`.
+- [ ] Update `ARCHITECTURE.md`.
+- [ ] Update `PRD.md`.
+- [ ] Update `TASKS.md`.
+- [ ] Review `RULES.md` and update only if required.
+- [ ] Verify all documentation against the latest GitHub source code.
+- [ ] Commit and push documentation changes.
 
-- API contracts are documented.
-- Valid requests produce appropriate responses.
-- Invalid requests return consistent error responses.
-- Missing resources are handled correctly.
-- Automated tests cover the primary API behaviors.
+Do not rewrite documents that are already correct.
 
-Phase 6 should start only after Phase 5 is signed off.
+---
 
-## 9. Phase 7 — Authentication and Authorization
+# 5. Phase 8 — Memory Search and Retrieval
 
-**Status:** DONE
+**Status:** Pending
 
-### Planned tasks
+**Goal:** Allow authenticated users to search their own stored memories.
 
-- [x] Define user identity and memory ownership.
-- [x] Select an authentication approach.
-- [x] Implement authentication and authorization.
-- [x] Enforce access checks on memory operations.
-- [x] Add tests for unauthorized and cross-user access.
-- [x] Document security boundaries.
+Do not start implementation before understanding search requirements and evaluating the available approaches.
 
-The implementation approach will be selected after the requirements and trade-offs are reviewed.
+## Step 1 — Define Search Requirements
 
-## 10. Phase 8 — Memory Search and Retrieval
+- [ ] Understand search use cases.
+- [ ] Identify functional requirements.
+- [ ] Identify non-functional requirements.
+- [ ] Define expected search behavior.
+- [ ] Identify search input and output.
+- [ ] Define empty-query behavior.
+- [ ] Define no-result behavior.
+- [ ] Define user ownership requirements.
+- [ ] Define acceptance criteria.
 
-**Status:** PENDING
+## Step 2 — Understand Search Approaches
 
-### Planned tasks
+- [ ] Understand exact matching.
+- [ ] Understand partial matching.
+- [ ] Understand case-insensitive matching.
+- [ ] Understand SQL LIKE and ILIKE.
+- [ ] Understand PostgreSQL full-text search.
+- [ ] Compare database search approaches.
+- [ ] Decide the simplest suitable initial approach.
 
-- [ ] Define search use cases and acceptance criteria.
-- [ ] Evaluate structured and full-text search options.
-- [ ] Implement the selected initial search strategy.
-- [ ] Add pagination where required.
-- [ ] Test search behavior and edge cases.
-- [ ] Measure query performance.
-- [ ] Decide whether semantic retrieval is justified.
+## Step 3 — Design Search API
 
-## 11. Phase 9 — Python AI Service Foundation
+- [ ] Define search endpoint.
+- [ ] Define search request parameters.
+- [ ] Define response DTO.
+- [ ] Define validation rules.
+- [ ] Define pagination requirements.
+- [ ] Define sorting requirements.
+- [ ] Document API behavior.
 
-**Status:** PENDING
+## Step 4 — Implement Search
 
-### Planned tasks
+- [ ] Implement repository search query.
+- [ ] Ensure search is scoped to authenticated user.
+- [ ] Implement service-layer search logic.
+- [ ] Implement controller endpoint.
+- [ ] Handle empty and invalid queries.
+- [ ] Handle no-result responses.
 
-- [ ] Define the AI service responsibilities.
-- [ ] Design the Java/Python service contract.
-- [ ] Establish a Python and FastAPI project skeleton.
-- [ ] Add request and response validation.
-- [ ] Configure service-to-service security.
-- [ ] Add timeout and failure-handling behavior.
-- [ ] Add integration tests.
+## Step 5 — Pagination and Sorting
 
-## 12. Phase 10 — AI-Assisted Memory Retrieval
+- [ ] Understand Pageable and Page.
+- [ ] Understand database pagination.
+- [ ] Implement pagination if required.
+- [ ] Implement sorting if required.
+- [ ] Verify response metadata.
 
-**Status:** PENDING
+## Step 6 — Testing
 
-### Planned tasks
+- [ ] Test matching results.
+- [ ] Test case-insensitive search.
+- [ ] Test partial search.
+- [ ] Test empty search.
+- [ ] Test no-result search.
+- [ ] Test pagination.
+- [ ] Test sorting.
+- [ ] Test user isolation.
+- [ ] Run full test suite.
 
-- [ ] Define natural-language retrieval requirements.
-- [ ] Evaluate embedding models and retrieval approaches.
-- [ ] Implement a minimal retrieval pipeline.
-- [ ] Integrate the selected language model.
-- [ ] Ground answers in retrieved memory context.
-- [ ] Handle empty or insufficient retrieval results.
-- [ ] Validate structured outputs where required.
-- [ ] Create a retrieval and answer evaluation dataset.
-- [ ] Measure relevance, groundedness, latency, and cost.
+## Step 7 — Documentation and Checkpoint
 
-## 13. Phase 11 — Evaluation and Production Hardening
+- [ ] Update `DESIGN.md`.
+- [ ] Update `ARCHITECTURE.md` if architecture changes.
+- [ ] Update `PRD.md`.
+- [ ] Update `TASKS.md`.
+- [ ] Verify all changes.
+- [ ] Commit and push.
 
-**Status:** PENDING
+---
 
-### Planned tasks
+# 6. Phase 9 — Python AI Service Foundation
 
-- [ ] Review authentication and authorization.
-- [ ] Introduce versioned database migrations.
-- [ ] Add structured logging and useful metrics.
-- [ ] Review exception handling and failure recovery.
-- [ ] Configure timeouts and retry policies where appropriate.
-- [ ] Evaluate dependency vulnerabilities.
-- [ ] Test concurrency and database failure scenarios.
-- [ ] Define backup and recovery procedures.
-- [ ] Evaluate performance and operational cost.
-- [ ] Review privacy and data-retention requirements.
+**Status:** Pending
 
-## 14. Phase 12 — Deployment and Operational Readiness
+Goal: Establish a separate Python service for future AI functionality.
 
-**Status:** PENDING
+Planned tasks:
 
-### Planned tasks
+- [ ] Understand why a separate AI service may be useful.
+- [ ] Compare Java-only and Java-plus-Python approaches.
+- [ ] Understand FastAPI.
+- [ ] Set up Python environment.
+- [ ] Create the FastAPI application.
+- [ ] Define service boundaries.
+- [ ] Define Java-to-Python communication.
+- [ ] Implement a small health endpoint.
+- [ ] Test service communication.
+- [ ] Document the integration.
 
-- [ ] Choose the deployment environment.
-- [ ] Configure production secrets and environment variables.
-- [ ] Establish database migration and deployment procedures.
-- [ ] Configure HTTPS and access controls.
-- [ ] Configure health checks and monitoring.
-- [ ] Test deployment and rollback procedures.
-- [ ] Document operational procedures.
-- [ ] Verify the deployed system against acceptance criteria.
+---
 
-## 15. Current Next Action
+# 7. Phase 10 — AI-Assisted Memory Retrieval
 
-**Immediate task:** Synchronize the final documentation status and close Phase 5.
+**Status:** Pending
 
-1. Save the updated `MEMORY.md`.
-2. Save this updated `TASKS.md`.
-3. Review the changes.
-4. Commit and push the documentation corrections.
-5. Verify the latest files on GitHub.
-6. Confirm the local Git state.
-7. Close Phase 5 when the acceptance criteria are met.
-8. Begin Phase 6 only after Phase 5 is signed off.
+Planned tasks:
 
-## 16. Task Maintenance Rules
+- [ ] Understand LLM fundamentals.
+- [ ] Understand tokenization and embeddings.
+- [ ] Select an embedding model.
+- [ ] Design embedding generation.
+- [ ] Evaluate vector storage options.
+- [ ] Evaluate PostgreSQL with pgvector.
+- [ ] Design semantic retrieval.
+- [ ] Implement memory embedding generation.
+- [ ] Implement query embedding generation.
+- [ ] Retrieve relevant memories.
+- [ ] Integrate an LLM.
+- [ ] Build a retrieval-augmented generation flow.
+- [ ] Ground answers in retrieved memories.
+- [ ] Handle missing information.
+- [ ] Evaluate retrieval and response quality.
 
-- Update task status when work is verified.
-- Do not mark a task DONE based solely on intention or partial implementation.
-- Record blockers and their resolution.
-- Keep this file concise enough to identify the next actionable task.
-- Update `MEMORY.md` when the project's current state or continuation point changes.
-- Verify important repository claims against the actual source and Git state.
+---
+
+# 8. Phase 11 — Evaluation and Production Hardening
+
+**Status:** Pending
+
+Planned tasks:
+
+- [ ] Create retrieval evaluation dataset.
+- [ ] Measure retrieval precision and recall.
+- [ ] Evaluate answer correctness.
+- [ ] Check unsupported claims.
+- [ ] Add prompt regression tests.
+- [ ] Validate structured LLM output where applicable.
+- [ ] Measure token usage and cost.
+- [ ] Measure latency.
+- [ ] Review security.
+- [ ] Review privacy and data retention.
+- [ ] Add logging and monitoring.
+- [ ] Add timeout and retry handling.
+- [ ] Review rate limiting.
+- [ ] Review database migrations and indexing.
+- [ ] Perform end-to-end testing.
+
+---
+
+# 9. Phase 12 — Deployment and Operational Readiness
+
+**Status:** Pending
+
+Planned tasks:
+
+- [ ] Finalize deployment architecture.
+- [ ] Configure production environment variables.
+- [ ] Configure secret management.
+- [ ] Prepare database deployment.
+- [ ] Configure HTTPS.
+- [ ] Configure CI/CD.
+- [ ] Deploy Java backend.
+- [ ] Deploy Python AI service.
+- [ ] Configure health checks.
+- [ ] Configure monitoring and logging.
+- [ ] Verify production APIs.
+- [ ] Test failure and recovery scenarios.
+- [ ] Document deployment and rollback procedures.
+
+---
+
+# 10. Development Workflow
+
+For each phase, follow this workflow:
+
+1. Understand the requirement.
+2. Explain the relevant concepts.
+3. Design the smallest suitable solution.
+4. Discuss alternatives and trade-offs.
+5. Implement one small step.
+6. Review the implementation.
+7. Run tests.
+8. Investigate and fix errors.
+9. Update relevant documentation.
+10. Verify the Git changes.
+11. Commit and push.
+12. Stop at the checkpoint.
+
+Never skip verification.
+
+---
+
+# 11. Git Workflow
+
+Before committing:
+
+- Review changed files.
+- Review the Git diff.
+- Confirm no secrets are included.
+- Run relevant tests.
+- Use a meaningful commit message.
+
+After committing:
+
+- Push to the remote repository.
+- Verify the pushed changes.
+- Keep documentation aligned with the implementation.
+
+---
+
+# 12. Current Next Action
+
+**Current phase:** Documentation synchronization following Phase 7.
+
+**Current task:** Complete the documentation updates one file at a time and verify the final repository state.
+
+After documentation synchronization:
+
+**Phase 8 — Step 1: Define Memory Search Requirements and Use Cases.**
+
+Start Phase 8 with requirements and design. Do not write implementation code until the search behavior and acceptance criteria are understood.
+
+---
+
+# 13. Important Development Rules
+
+- Do not jump ahead.
+- Do not generate large code files unnecessarily.
+- Do not introduce dependencies without explaining why.
+- Do not add AI components prematurely.
+- Do not trust client-provided user IDs for ownership.
+- Keep authentication and authorization separate in design.
+- Keep personal memories isolated by user.
+- Never commit passwords, JWT secrets, or database credentials.
+- Prefer production-quality design without premature complexity.
+- Explain important engineering decisions.
+- Verify every meaningful implementation step.
+- Stop and wait for the developer's confirmation before proceeding.

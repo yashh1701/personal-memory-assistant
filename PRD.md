@@ -1,209 +1,607 @@
 # Product Requirements Document (PRD)
+# Personal Memory Assistant AI
 
 ## 1. Product Overview
 
-**Product Name:** Personal Memory Assistant AI
+### 1.1 Product Name
 
-**Status:** In Development
+Personal Memory Assistant AI
 
-**Document Version:** 1.0
+### 1.2 Purpose
 
-### 1.1 Product Vision
+Personal Memory Assistant AI is an intelligent system designed to help users securely store, organize, search, and retrieve personal information using natural language.
 
-Build an AI-powered personal memory system that allows users to store personal information, retrieve it using natural language, and interact with their stored memories through intelligent, context-aware responses.
+The system aims to act as a personal knowledge and memory assistant, allowing users to save important information and retrieve it when needed without manually searching through multiple documents or notes.
 
-The system should evolve from a reliable memory storage and retrieval application into a privacy-conscious AI assistant that helps users recall information from their personal knowledge base.
+### 1.3 Vision
 
-### 1.2 Problem Statement
+Build a secure and scalable AI-powered personal memory system that can understand user queries, retrieve relevant stored information, and provide useful responses based on the user's personal data.
 
-People store important information across notes, documents, conversations, and other sources. Finding a specific piece of information later can be difficult and time-consuming.
+### 1.4 Current Development Approach
 
-The Personal Memory Assistant aims to provide a centralized system where users can save information and retrieve relevant details using natural language rather than manually searching through stored records.
+The product is being developed incrementally.
 
-## 2. Product Goals
+The first milestone is a reliable backend that supports:
 
-The primary goals are:
+- User registration and authentication.
+- Secure memory management.
+- Persistent memory storage.
+- User-specific data access.
 
-1. Allow users to store personal memories in a structured and reliable manner.
-2. Retrieve stored memories efficiently.
-3. Support natural-language interaction with stored information.
-4. Provide accurate responses grounded in the user's stored memories.
-5. Protect personal information through appropriate security and privacy controls.
-6. Establish a maintainable architecture that can evolve toward production use.
+Search and AI-powered retrieval will be introduced in later development phases.
 
-## 3. Target Users
+---
 
-The initial target user is an individual who wants to store and retrieve personal information using an AI-assisted interface.
+## 2. Problem Statement
 
-Potential future users may include professionals, students, researchers, and others who need to maintain and recall personal knowledge.
+People store important information across different places, including:
 
-Multi-user and shared-memory capabilities are future considerations and are not assumed to be implemented in the initial version.
+- Notes.
+- Documents.
+- Conversations.
+- Personal records.
+- Reminders.
+- Work-related information.
+- Learning materials.
 
-## 4. Functional Requirements
+Finding specific information later can be difficult and time-consuming.
 
-### FR-01: Store Memories
+Traditional note-taking applications generally require users to remember where information was saved and search for it manually.
 
-The system shall allow an application user to save a memory containing a title and content.
+This project aims to make personal information easier to store and retrieve through a centralized memory system with natural-language interaction.
 
-Each memory shall have a unique identifier and creation and update timestamps.
+---
 
-### FR-02: Validate Memory Input
+## 3. Product Goals
 
-The system shall reject memories with blank titles or blank content.
+The main goals are:
 
-The system shall enforce appropriate field constraints and return meaningful validation errors.
+1. Provide secure user accounts.
+2. Allow users to create and manage personal memories.
+3. Ensure memories are private to their owners.
+4. Support efficient memory search.
+5. Enable natural-language memory retrieval.
+6. Use AI to understand queries and identify relevant memories.
+7. Generate responses grounded in stored personal information.
+8. Build an architecture that can evolve without unnecessary complexity.
 
-### FR-03: Retrieve Memories
+---
 
-The system shall allow a stored memory to be retrieved by its identifier.
+## 4. Target Users
 
-The system shall distinguish between a successfully retrieved memory and a memory that does not exist.
+The initial target users are individuals who want to maintain a personal knowledge and memory system.
 
-### FR-04: Update Memories
+Example use cases include:
 
-The system shall support updating an existing memory's editable fields.
+- Remembering important personal details.
+- Saving work-related information.
+- Storing technical learning notes.
+- Keeping track of decisions and plans.
+- Retrieving information from previously stored memories.
 
-The update operation shall maintain accurate update timestamps.
+The initial implementation focuses on individual user accounts.
 
-### FR-05: Delete Memories
+---
 
-The system shall support deleting a stored memory according to the application's access-control rules.
+## 5. Functional Requirements
 
-Deletion behavior and recovery requirements will be defined before implementation.
+### FR-01: User Registration
 
-### FR-06: Search Memories
+The system must allow a new user to create an account.
 
-The system shall support searching stored memories.
+Registration information:
 
-The initial search approach and the future natural-language or semantic-search capabilities will be defined during implementation planning.
+- Username.
+- Email.
+- Password.
 
-### FR-07: AI-Assisted Retrieval
+Requirements:
 
-The planned AI capabilities shall allow users to ask natural-language questions about their stored memories.
+- Username must not be blank.
+- Email must be valid.
+- Password must contain at least eight characters.
+- Duplicate usernames must be rejected.
+- Duplicate email addresses must be rejected.
+- Passwords must be securely hashed before database storage.
 
-Responses should be grounded in retrieved memory data. The system should avoid presenting unsupported information as if it came from the user's memories.
+**Current status:** Implemented.
 
-This capability is planned and is not considered implemented by the current persistence foundation.
+API:
 
-## 5. Non-Functional Requirements
+`POST /api/auth/register`
+
+### FR-02: User Login
+
+The system must allow registered users to authenticate using their username and password.
+
+Requirements:
+
+- Verify user credentials.
+- Reject invalid credentials.
+- Generate a JWT after successful authentication.
+- Return the access token to the client.
+
+**Current status:** Implemented.
+
+API:
+
+`POST /api/auth/login`
+
+### FR-03: JWT Authentication
+
+The system must authenticate protected API requests using JWT bearer tokens.
+
+Requirements:
+
+- Validate token signature.
+- Validate token expiration.
+- Extract the authenticated user's identity.
+- Reject unauthorized access to protected resources.
+
+Current access-token expiration: 15 minutes.
+
+**Current status:** Implemented.
+
+### FR-04: Create Memory
+
+Authenticated users must be able to create memories.
+
+Memory information:
+
+- Title.
+- Content.
+
+Requirements:
+
+- Title must be valid.
+- Content must be valid.
+- The memory must be associated with the authenticated user.
+- Creation timestamp must be maintained.
+- The memory must be stored in PostgreSQL.
+
+**Current status:** Implemented.
+
+API:
+
+`POST /api/memories`
+
+### FR-05: Retrieve Memory by ID
+
+Authenticated users must be able to retrieve a memory using its ID.
+
+Requirements:
+
+- The requested memory must exist.
+- The memory must belong to the authenticated user.
+- Users must not access another user's memory.
+
+**Current status:** Implemented.
+
+API:
+
+`GET /api/memories/{id}`
+
+### FR-06: Retrieve All Memories
+
+Authenticated users must be able to retrieve their stored memories.
+
+Requirements:
+
+- Return only memories belonging to the authenticated user.
+- Do not expose memories belonging to other users.
+
+**Current status:** Implemented.
+
+API:
+
+`GET /api/memories`
+
+### FR-07: Update Memory
+
+Authenticated users must be able to update their existing memories.
+
+Requirements:
+
+- Verify that the memory exists.
+- Verify that the memory belongs to the authenticated user.
+- Update the permitted fields.
+- Maintain the updated timestamp.
+
+**Current status:** Implemented.
+
+API:
+
+`PUT /api/memories/{id}`
+
+### FR-08: Delete Memory
+
+Authenticated users must be able to delete their own memories.
+
+Requirements:
+
+- Verify memory ownership.
+- Delete the requested memory.
+- Prevent deletion of another user's memory.
+
+**Current status:** Implemented.
+
+API:
+
+`DELETE /api/memories/{id}`
+
+### FR-09: Memory Search
+
+Users must be able to search their own memories using keywords or phrases.
+
+Potential capabilities:
+
+- Exact matching.
+- Case-insensitive matching.
+- Partial matching.
+- Full-text search.
+- Pagination and sorting.
+
+Search results must always be restricted to the authenticated user.
+
+**Current status:** Planned — Phase 8.
+
+### FR-10: Semantic Memory Retrieval
+
+The system should retrieve memories based on meaning rather than relying only on exact keyword matches.
+
+Example:
+
+Stored memory:
+
+"I started learning Spring Boot in January."
+
+User query:
+
+"When did I begin learning Spring Boot?"
+
+The system should identify the relevant memory even if the wording differs.
+
+**Current status:** Planned — future AI retrieval phases.
+
+### FR-11: Natural-Language Questions
+
+Users should be able to ask questions about their stored personal information.
+
+Example:
+
+- What technologies am I learning?
+- What did I save about my current project?
+- What decision did I make earlier?
+- What information do I have about a particular topic?
+
+The system should retrieve relevant memories and use them as context for generating an answer.
+
+**Current status:** Planned.
+
+### FR-12: Context-Grounded Responses
+
+AI-generated answers should be based on retrieved user memories.
+
+Requirements:
+
+- Use relevant retrieved information.
+- Avoid inventing personal facts.
+- Handle missing information clearly.
+- Distinguish stored information from unsupported assumptions.
+
+**Current status:** Planned.
+
+---
+
+## 6. Non-Functional Requirements
 
 ### NFR-01: Security
 
-- Validate untrusted input.
-- Keep credentials and API keys outside source control.
-- Introduce authentication and authorization before exposing private memories to multiple users or untrusted clients.
-- Protect personal data from unauthorized access.
+- Passwords must never be stored in plain text.
+- Authentication must be required for protected memory APIs.
+- Users must only access their own memories.
+- JWT secrets must be stored outside source control.
+- Database credentials must be externalized.
+- Incoming requests must be validated.
+- Sensitive information must not be unnecessarily logged.
 
 ### NFR-02: Privacy
 
-- Treat stored memories as potentially sensitive personal information.
-- Avoid logging complete memory contents or secrets unnecessarily.
-- Define data retention and deletion behavior before production deployment.
+Personal information must be accessible only to the authorized user.
 
-### NFR-03: Reliability and Data Integrity
+Future AI integrations must consider whether personal data is sent to external providers and how that data is handled.
 
-- Persist memories reliably in PostgreSQL.
-- Use transactions where required to maintain data consistency.
-- Enforce database constraints for required fields.
-- Test persistence and failure scenarios.
+### NFR-03: Maintainability
 
-### NFR-04: Maintainability
+- Use a layered architecture.
+- Separate API DTOs from persistence entities.
+- Keep business logic in service classes.
+- Use centralized exception handling.
+- Maintain clear technical documentation.
 
-- Separate API, business logic, persistence, and AI responsibilities.
-- Use clear naming, focused classes, automated tests, and maintained documentation.
-- Prefer simple solutions until a concrete requirement justifies additional complexity.
+### NFR-04: Scalability
 
-### NFR-05: Performance and Scalability
+The system should support future growth in:
 
-- Establish measurable performance expectations as usage requirements become clearer.
-- Design database access and retrieval operations to avoid unnecessary queries.
-- Introduce caching, asynchronous processing, or distributed components only when justified by measured needs.
+- Number of users.
+- Number of stored memories.
+- Search operations.
+- AI retrieval requests.
 
-### NFR-06: Observability
+Scalability improvements should be introduced when justified by actual requirements and measurements.
 
-- Provide useful application logs and health checks.
-- Avoid exposing sensitive data through logs and error responses.
-- Expand monitoring and metrics as deployment requirements become clearer.
+### NFR-05: Reliability
 
-## 6. Technology Direction
+- Handle invalid requests consistently.
+- Handle database errors safely.
+- Validate authentication before protected operations.
+- Add appropriate timeout and failure handling for future external services.
 
-The current technology direction is:
+### NFR-06: Performance
 
-| Component | Technology |
+- Avoid unnecessary database queries.
+- Add indexes when justified by query patterns.
+- Introduce pagination for larger result sets.
+- Measure search and AI retrieval latency.
+
+### NFR-07: Testability
+
+The application must support:
+
+- Unit tests.
+- Integration tests.
+- API tests.
+- Authorization tests.
+- Search correctness tests.
+- AI retrieval evaluation.
+
+### NFR-08: Observability
+
+Future production deployment should include:
+
+- Structured logging.
+- Health checks.
+- Error monitoring.
+- Request latency measurement.
+- AI token and cost tracking.
+
+---
+
+## 7. High-Level Product Architecture
+
+### Current Implementation
+
+```text
+Client Application
+       |
+       v
+Spring Boot REST API
+       |
+       v
+Spring Security + JWT
+       |
+       v
+Controller Layer
+       |
+       v
+Service Layer
+       |
+       v
+Repository Layer
+       |
+       v
+PostgreSQL
+```
+
+### Planned AI-Enabled Architecture
+
+```text
+Client Application
+       |
+       v
+Java Spring Boot Backend
+       |
+       |-- Authentication
+       |-- Authorization
+       |-- Memory Management
+       |
+       v
+Python AI Service
+       |
+       |-- Query Processing
+       |-- Embedding Generation
+       |-- Semantic Retrieval
+       |-- LLM Integration
+       |
+       v
+Vector Search / PostgreSQL
+       |
+       v
+Retrieved Memories
+       |
+       v
+LLM Response Generation
+       |
+       v
+Client Application
+```
+
+The AI-enabled architecture is a future design, not an implemented feature.
+
+---
+
+## 8. Data Requirements
+
+### 8.1 User
+
+The User entity contains:
+
+| Field | Description |
 |---|---|
-| Backend application | Java 21 |
-| Backend framework | Spring Boot |
-| API layer | Spring MVC |
-| Persistence | Spring Data JPA and Hibernate |
-| Relational database | PostgreSQL |
-| Future AI service | Python and FastAPI |
-| Future AI orchestration | LangChain, where useful |
-| Future semantic retrieval | Embeddings and a vector-search solution, with PostgreSQL/pgvector under consideration |
+| id | Unique user identifier |
+| username | Unique username |
+| email | Unique email address |
+| password | BCrypt-encoded password |
 
-These are project technology decisions and intended directions, not claims that every component has already been implemented.
+### 8.2 Memory
 
-## 7. Scope
+The Memory entity contains:
 
-### 7.1 Current Foundation
+| Field | Description |
+|---|---|
+| id | Unique memory identifier |
+| title | Memory title |
+| content | Memory content |
+| createdAt | Creation timestamp |
+| updatedAt | Last modification timestamp |
+| user | Owner of the memory |
 
-The current implementation work covers:
+### 8.3 Relationship
 
-- Spring Boot application setup.
-- Basic REST API foundation.
-- Request validation and consistent error handling.
-- PostgreSQL connectivity.
-- JPA entity and repository foundations.
-- Memory creation and persistence validation.
-- Initial integration tests.
+- One user can own multiple memories.
+- Each memory belongs to exactly one user.
+- A memory cannot exist without an owner.
 
-### 7.2 Planned Capabilities
+---
 
-The following capabilities remain future work unless separately verified as implemented:
+## 9. API Requirements
 
-- Complete memory CRUD APIs.
-- API-level request and response DTOs.
-- Authentication and authorization.
-- Advanced text and semantic search.
-- Embedding generation and vector retrieval.
-- AI-generated answers grounded in retrieved memories.
-- Python/FastAPI AI service integration.
-- Production deployment and operational monitoring.
+### Authentication
 
-## 8. Constraints and Assumptions
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/auth/register` | Public |
+| POST | `/api/auth/login` | Public |
 
-- Development is incremental and test-driven where practical.
-- The Java service is the initial backend foundation.
-- AI capabilities will be introduced after the core storage and retrieval foundation is reliable.
-- Production security, migration, deployment, and privacy requirements must be reviewed before public release.
-- Requirements may evolve as the implementation is tested and validated.
+### Memory Management
 
-## 9. Success Criteria
+| Method | Endpoint | Access |
+|---|---|---|
+| POST | `/api/memories` | Authenticated |
+| GET | `/api/memories/{id}` | Authenticated |
+| GET | `/api/memories` | Authenticated |
+| PUT | `/api/memories/{id}` | Authenticated |
+| DELETE | `/api/memories/{id}` | Authenticated |
 
-The initial foundation will be considered successful when:
+Future search endpoints will be defined during Phase 8 after the search requirements and query behavior are finalized.
 
-1. The application starts reliably.
-2. PostgreSQL connectivity works.
-3. Valid memory input can be persisted and retrieved.
-4. Invalid memory input is rejected appropriately.
-5. Automated tests verify the main persistence and validation behavior.
-6. The implementation and documentation remain synchronized.
+---
 
-Future success criteria for AI retrieval will include retrieval relevance, answer groundedness, latency, reliability, and operating cost. Specific numerical targets will be defined when those features are designed.
+## 10. Security and Authorization Requirements
 
-## 10. Open Questions
+The system must enforce the following rules:
 
-The following decisions must be resolved before the corresponding features are implemented:
+1. A user must authenticate before accessing memory APIs.
+2. Passwords must be hashed using BCrypt.
+3. JWT tokens must be validated on protected requests.
+4. The authenticated user's identity must come from the security context.
+5. The client must not control memory ownership by submitting a user ID.
+6. Memory queries must include the authenticated owner.
+7. Users must not retrieve, modify, or delete another user's memories.
 
-- How will user accounts and memory ownership work?
-- What authentication mechanism will be used?
-- Should memory deletion be permanent or recoverable?
-- Which search requirements should be satisfied by PostgreSQL, and which justify vector search?
-- Which embedding model and retrieval evaluation dataset should be used?
-- What are the deployment environment, expected workload, latency targets, and budget?
-- What data retention and privacy controls are required?
+These rules apply to future search and AI retrieval operations as well.
 
-## 11. Document Maintenance
+---
 
-Update this PRD when product scope, requirements, or success criteria change.
+## 11. Future AI Requirements
 
-Keep implementation status accurate: planned capabilities must not be described as completed features.
+The AI functionality will be developed after the core backend and search foundation.
+
+Planned capabilities:
+
+### 11.1 Embedding Generation
+
+Convert stored memory content and user queries into vector representations.
+
+### 11.2 Semantic Search
+
+Retrieve memories based on semantic similarity.
+
+### 11.3 Retrieval-Augmented Generation
+
+Use retrieved memories as context for LLM response generation.
+
+### 11.4 Grounded Responses
+
+Responses should be based on relevant stored information.
+
+### 11.5 Evaluation
+
+Evaluate:
+
+- Retrieval relevance.
+- Retrieval precision and recall.
+- Answer correctness.
+- Unsupported claims.
+- Latency.
+- Token usage.
+- Cost.
+
+---
+
+## 12. Out of Scope for the Initial Backend
+
+The following capabilities are not part of the initial Java backend milestone:
+
+- LLM-based response generation.
+- Vector embeddings.
+- Semantic search.
+- Autonomous agents.
+- Multi-agent orchestration.
+- External AI provider integration.
+- Complex distributed infrastructure.
+
+These may be considered in later phases based on requirements.
+
+---
+
+## 13. Product Roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| Phase 1 | Project Setup and Git Foundation | Complete |
+| Phase 2 | First Running Spring Boot Application | Complete |
+| Phase 3 | Backend Web/API Foundation | Complete |
+| Phase 4 | Persistence and Database Foundation | Complete |
+| Phase 5 | JPA and Database Modeling | Complete |
+| Phase 6 | Memory REST API | Complete |
+| Phase 7 | Authentication and Authorization | Implementation complete |
+| Phase 8 | Memory Search and Retrieval | Next |
+| Phase 9 | Python AI Service Foundation | Planned |
+| Phase 10 | AI-Assisted Memory Retrieval | Planned |
+| Phase 11 | Evaluation and Production Hardening | Planned |
+| Phase 12 | Deployment and Operational Readiness | Planned |
+
+---
+
+## 14. Acceptance Criteria
+
+The initial backend milestone is considered complete when:
+
+- A user can register.
+- A user can log in.
+- Passwords are stored as BCrypt hashes.
+- Successful login returns a JWT.
+- Protected memory APIs require authentication.
+- An authenticated user can create memories.
+- An authenticated user can retrieve their own memories.
+- An authenticated user can update their own memories.
+- An authenticated user can delete their own memories.
+- A user cannot access another user's memories.
+- Data is persisted in PostgreSQL.
+- Relevant automated tests pass.
+
+The next product milestone is memory search, with requirements and acceptance criteria to be finalized in Phase 8.
+
+---
+
+## 15. Product Development Rules
+
+1. Implement requirements incrementally.
+2. Do not introduce unnecessary complexity.
+3. Prioritize security and data privacy.
+4. Keep the implementation aligned with documented requirements.
+5. Test important behavior before marking a feature complete.
+6. Clearly distinguish implemented and planned capabilities.
+7. Update this document when product scope or requirements change.
+8. Do not begin AI integration before the foundational search and retrieval requirements are understood.

@@ -1,580 +1,1154 @@
-# Project Memory — Personal Memory Assistant AI
+# Technical Design — Personal Memory Assistant AI
 
-## 1. Project Identity
+## 1. Purpose
 
-**Project:** Personal Memory Assistant AI
+This document describes the technical design and implementation of the Personal Memory Assistant AI application.
 
-**Repository:** https://github.com/yashh1701/personal-memory-assistant
+It covers the current Java backend implementation, including:
 
-**Default branch:** `main`
+- Memory management.
+- User registration and authentication.
+- JWT-based authentication.
+- Stateless session management.
+- User-specific memory ownership.
+- Database relationships.
+- API contracts.
+- Validation and exception handling.
+- Testing strategy.
 
-**Current development phase:** Phase 6 — Memory REST API
+It also records the current technical direction for memory search, semantic retrieval, and future AI integration.
 
-**Current status:** Phases 1–5 are complete. Phase 6 implementation and automated testing are complete. The complete Maven test suite has passed with 14 tests, 0 failures, 0 errors, and 0 skipped tests. Final Git review, documentation synchronization, and commit/push remain.
+**Current implementation phase:** Phase 7 — Authentication and Authorization
+
+**Backend technology:** Java 21, Spring Boot 4.1.3, Spring Security, Spring Data JPA, PostgreSQL.
 
 ---
 
-## 2. Product Goal
+## 2. Technology Stack
 
-Build an AI-powered personal memory system that allows users to store information and retrieve, understand, and interact with it through natural-language interaction.
-
-The initial focus is a reliable Java backend and PostgreSQL persistence layer. AI-assisted retrieval, embeddings, vector search, and Python services will be introduced incrementally after the core foundation is established.
-
-The project follows an incremental development approach. Each phase should establish a working and verified foundation before introducing additional complexity.
-
----
-
-## 3. Technology Stack
-
-| Component | Current or planned technology |
+| Component | Technology |
 |---|---|
-| Java backend | Java 21 |
-| Framework | Spring Boot 4.1.3 |
+| Programming language | Java 21 |
+| Backend framework | Spring Boot 4.1.3 |
 | Build tool | Maven |
-| Web layer | Spring MVC |
-| Persistence | Spring Data JPA and Hibernate |
-| Relational database | PostgreSQL |
-| Validation | Jakarta Bean Validation |
+| API development | Spring MVC |
+| Security | Spring Security |
+| Authentication | JWT |
+| Password hashing | BCrypt |
+| Persistence | Spring Data JPA |
+| ORM | Hibernate |
+| Database | PostgreSQL |
+| Request validation | Jakarta Bean Validation |
 | Testing | JUnit 5, Spring Boot Test, MockMvc |
-| AI service | Python and FastAPI — planned |
-| AI orchestration | LangChain — subject to requirements |
-| Semantic retrieval | Embeddings and vector search — planned |
+| JWT library | JJWT 0.12.6 |
+| Dependency injection | Spring IoC Container |
+| Boilerplate reduction | Lombok |
 
-The current implementation covers the Java backend, PostgreSQL persistence, and Memory REST API.
-
-Python, FastAPI, LangChain, embeddings, vector search, and LLM integration are planned capabilities and are not yet implemented.
+Python, FastAPI, embeddings, vector search, and LLM integration are planned for future phases and are not part of the current implementation.
 
 ---
 
-## 4. Repository Structure
+## 3. Application Architecture
 
-The relevant Java backend structure is:
+The application follows a layered architecture.
+
+### 3.1 Current Architecture
 
 ```text
-backend/java-service/
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── src/
-    ├── main/
-    │   ├── java/com/memoryassistant/
-    │   │   ├── controller/
-    │   │   │   ├── HealthController.java
-    │   │   │   └── MemoryController.java
-    │   │   ├── dto/
-    │   │   │   ├── ApiErrorResponse.java
-    │   │   │   ├── HealthResponse.java
-    │   │   │   ├── MessageRequest.java
-    │   │   │   ├── MemoryCreateRequest.java
-    │   │   │   ├── MemoryResponse.java
-    │   │   │   └── MemoryUpdateRequest.java
-    │   │   ├── entity/
-    │   │   │   └── Memory.java
-    │   │   ├── exception/
-    │   │   │   ├── GlobalExceptionHandler.java
-    │   │   │   └── MemoryNotFoundException.java
-    │   │   ├── repository/
-    │   │   │   └── MemoryRepository.java
-    │   │   ├── service/
-    │   │   │   ├── EchoService.java
-    │   │   │   └── MemoryService.java
-    │   │   └── MemoryAssistantApplication.java
-    │   └── resources/
-    │       └── application.properties
-    └── test/
-        └── java/com/memoryassistant/
-            ├── MemoryAssistantApplicationTests.java
-            ├── MemoryServiceIntegrationTest.java
-            └── MemoryControllerIntegrationTest.java
+                    Client / API Consumer
+                            |
+                            | HTTP Request
+                            v
+                 Spring Security Filter Chain
+                            |
+                            v
+                  JWT Authentication Filter
+                            |
+                            v
+                     Controller Layer
+                            |
+                            v
+                      Service Layer
+                            |
+                            v
+                     Repository Layer
+                            |
+                            v
+                       PostgreSQL
 ```
 
-The repository root contains these six project documents:
+### 3.2 Layer Responsibilities
 
-- `PRD.md`
-- `ARCHITECTURE.md`
-- `DESIGN.md`
-- `MEMORY.md`
-- `RULES.md`
-- `TASKS.md`
+#### Controller Layer
 
-The structure above captures the relevant files known during Phase 6. It is not intended to list every file in the repository.
+Package: `com.memoryassistant.controller`
 
----
+Responsibilities:
 
-## 5. Completed Work
+- Receive HTTP requests.
+- Map endpoints to application operations.
+- Validate request DTOs.
+- Delegate business operations to services.
+- Return appropriate HTTP responses.
 
-### Phase 1 — Project Setup and Git Foundation
+Current controllers:
 
-- Established the project repository.
-- Established the initial Git workflow.
+- `MemoryController`
+- `AuthController`
 
-### Phase 2 — First Running Spring Boot Application
+Controllers should not directly contain database queries or complex business logic.
 
-- Created the Java Spring Boot application.
-- Verified local application startup.
+#### Service Layer
 
-### Phase 3 — Backend Web/API Foundation
+Package: `com.memoryassistant.service`
 
-- Established the initial REST API foundation.
-- Introduced request and response DTOs.
-- Added request validation and centralized exception handling.
-- Introduced service-layer separation.
+Responsibilities:
 
-### Phase 4 — Persistence and Database Foundation
+- Implement application-level business logic.
+- Coordinate repository operations.
+- Handle memory ownership.
+- Perform user registration.
+- Generate and validate JWTs.
+- Integrate with Spring Security authentication.
 
-- Configured PostgreSQL connectivity.
-- Configured Spring Data JPA and Hibernate.
-- Verified application startup with the configured database.
+Current services include:
 
-### Phase 5 — JPA and Database Modeling
+- `MemoryService`
+- `RegistrationService`
+- `JwtService`
+- `UserDetailsServiceImpl`
+- `CurrentUserService`
 
-Implemented the initial memory persistence foundation:
+#### Repository Layer
 
-- Created the `Memory` entity.
-- Mapped the entity to the `memories` table.
-- Defined the primary identifier and required fields.
-- Added creation and update timestamp callbacks.
-- Created `MemoryRepository`, extending `JpaRepository<Memory, Long>`.
-- Implemented `MemoryService` for memory creation and persistence operations.
-- Added entity getters and setters required by the application.
-- Configured `spring.jpa.open-in-view=false`.
-- Added integration tests for persistence and retrieval.
-- Verified entity persistence and input validation behavior.
+Package: `com.memoryassistant.repository`
 
-**Phase 5 status: Complete.**
+Responsibilities:
 
-### Phase 6 — Memory REST API
+- Communicate with PostgreSQL through Spring Data JPA.
+- Perform database operations.
+- Retrieve records using defined repository methods.
+- Support user-specific memory queries.
 
-Implemented the complete initial Memory CRUD REST API.
+Current repositories:
 
-#### API endpoints
+- `MemoryRepository`
+- `UserRepository`
 
-| HTTP method | Endpoint | Purpose | Success response |
-|---|---|---|---|
-| POST | `/api/memories` | Create a memory | 201 Created |
-| GET | `/api/memories/{id}` | Retrieve a memory by ID | 200 OK |
-| GET | `/api/memories` | Retrieve all memories | 200 OK |
-| PUT | `/api/memories/{id}` | Update an existing memory | 200 OK |
-| DELETE | `/api/memories/{id}` | Delete a memory | 204 No Content |
+#### Entity Layer
 
-#### DTO implementation
+Package: `com.memoryassistant.entity`
 
-Introduced dedicated request and response DTOs:
+Responsibilities:
 
-- `MemoryCreateRequest`
-- `MemoryUpdateRequest`
-- `MemoryResponse`
+- Represent database tables.
+- Define entity relationships.
+- Define persistence constraints.
+- Maintain the domain data model.
 
-Request DTOs define the API input contract. `MemoryResponse` defines the API output contract.
+Current entities:
 
-Entities are not exposed directly as the API response contract.
+- `User`
+- `Memory`
 
-#### Validation
+#### Security Configuration Layer
 
-Implemented request validation using Jakarta Bean Validation:
+Package: `com.memoryassistant.config`
 
-- `@Valid`
-- `@NotBlank`
-- `@Size`
+Responsibilities:
 
-Invalid requests are rejected with HTTP 400 Bad Request.
+- Configure Spring Security.
+- Define public and protected endpoints.
+- Configure password encoding.
+- Configure stateless session management.
+- Register the JWT authentication filter.
 
-The title is required and limited to 150 characters. Content is also required.
+Current security components:
 
-#### Exception handling
+- `SecurityConfig`
+- `JwtAuthenticationFilter`
 
-Implemented:
+#### Exception Layer
 
-- `MemoryNotFoundException`
+Package: `com.memoryassistant.exception`
+
+Responsibilities:
+
+- Handle application exceptions.
+- Convert exceptions into consistent API error responses.
+- Avoid exposing internal implementation details.
+
+Current components:
+
 - `GlobalExceptionHandler`
-- `ApiErrorResponse`
-
-When a requested memory does not exist, `MemoryNotFoundException` is handled centrally and converted into HTTP 404 Not Found.
-
-#### Service and controller responsibilities
-
-`MemoryController` handles HTTP requests, request DTOs, response DTOs, and HTTP status codes.
-
-`MemoryService` handles application-level memory operations.
-
-`MemoryRepository` handles database access using Spring Data JPA.
-
-The application follows this request flow:
-
-```text
-Client
-   ↓
-Spring MVC
-   ↓
-MemoryController
-   ↓
-MemoryService
-   ↓
-MemoryRepository
-   ↓
-PostgreSQL
-```
-
-The response flows back through the same layers, with the controller returning a `MemoryResponse` DTO as JSON.
-
-#### Phase 6 status
-
-- Memory CRUD endpoints implemented.
-- Request validation implemented.
-- Centralized exception handling implemented.
-- HTTP response status codes verified.
-- Manual API testing completed.
-- Automated controller integration tests implemented.
-- Complete Maven test suite passed.
-
-**Phase 6 implementation and functional verification: Complete.**
-
-Final Git review, documentation synchronization, and commit/push are the remaining closure activities.
+- `MemoryNotFoundException`
 
 ---
 
-## 6. Current Memory Data Model
+## 4. Database Design
 
-The `Memory` entity contains:
+PostgreSQL is the primary relational database and source of truth for application data.
+
+The current database contains two main entities:
+
+1. User
+2. Memory
+
+### 4.1 User Entity
+
+The `User` entity represents a registered application user.
+
+Current fields:
+
+| Field | Purpose | Constraint |
+|---|---|---|
+| id | Unique user identifier | Primary key, generated |
+| username | Login username | Not null, unique |
+| email | User email address | Not null, unique |
+| password | Encoded password | Not null |
+
+The password field stores a BCrypt hash rather than the original password.
+
+### 4.2 Memory Entity
+
+The `Memory` entity represents information stored by a user.
+
+Current fields:
 
 | Field | Purpose |
 |---|---|
-| `id` | Generated primary identifier |
-| `title` | Required memory title, maximum length 150 |
-| `content` | Required memory content stored as text |
-| `createdAt` | Creation timestamp, not updatable through normal entity updates |
-| `updatedAt` | Timestamp refreshed during entity updates |
+| id | Unique memory identifier |
+| title | Memory title |
+| content | Memory content |
+| createdAt | Memory creation timestamp |
+| updatedAt | Last update timestamp |
+| user | Owner of the memory |
+
+The memory content is stored using PostgreSQL text storage.
 
 The entity uses JPA lifecycle callbacks:
 
-- `@PrePersist` initializes the creation and update timestamps.
-- `@PreUpdate` refreshes the update timestamp.
+- `@PrePersist` initializes creation and update timestamps.
+- `@PreUpdate` updates the modification timestamp.
 
-The entity uses `Instant` for timestamps.
+### 4.3 User-Memory Relationship
 
-The current timestamp mapping includes:
+The relationship is:
+
+**One User → Many Memories**
+
+**One Memory → One User**
+
+The current `Memory` entity uses:
 
 ```java
-@Column(nullable = false, updatable = false)
-private Instant createdAt;
-
-@Column(nullable = false)
-private Instant updatedAt;
+@ManyToOne(fetch = FetchType.LAZY, optional = false)
+@JoinColumn(name = "user_id", nullable = false)
+private User user;
 ```
 
-`createdAt` remains unchanged during a normal update, while `updatedAt` is refreshed.
+This establishes a mandatory many-to-one relationship.
 
-Database timestamp precision can differ from Java's nanosecond precision, so automated tests should account for database precision rather than assume exact nanosecond equality.
+The `user_id` column in the memories table references the primary key of the users table.
+
+Conceptual database relationship:
+
+```text
++----------------------+
+|        users         |
++----------------------+
+| id (PK)              |
+| username             |
+| email                |
+| password             |
++----------------------+
+           |
+           | 1
+           |
+           | N
++----------------------+
+|       memories       |
++----------------------+
+| id (PK)              |
+| title                |
+| content              |
+| created_at           |
+| updated_at           |
+| user_id (FK)         |
++----------------------+
+```
+
+A memory cannot exist without an associated user.
+
+The application obtains the owner from the authenticated identity. The client does not provide a `user_id` when creating a memory.
 
 ---
 
-## 7. Service and Persistence Behavior
+## 5. Authentication and Authorization Design
 
-`MemoryService` currently supports the following operations:
+The application uses Spring Security with JWT-based authentication.
 
-### Create memory
+### 5.1 Authentication Approach
 
-`createMemory(String title, String content)`
+The selected approach is:
 
-1. Rejects a blank title.
-2. Rejects blank content.
-3. Constructs a `Memory` entity.
-4. Saves it through `MemoryRepository`.
-5. Returns the saved entity.
+- Username and password for login.
+- BCrypt for password hashing.
+- JWT for authenticated API requests.
+- Bearer token in the HTTP Authorization header.
+- Stateless session management.
 
-### Retrieve memory by ID
+The backend does not rely on an HTTP session to maintain authentication between requests.
 
-`getMemoryById(Long id)`
+### 5.2 Registration Flow
 
-- Uses `memoryRepository.findById(id)`.
-- Returns the existing memory.
-- Throws `MemoryNotFoundException` when the memory does not exist.
+Endpoint:
 
-### Retrieve all memories
+`POST /api/auth/register`
 
-`getAllMemories()`
+Request:
 
-- Uses `memoryRepository.findAll()`.
-- Returns the available memory entities.
+```json
+{
+  "username": "yash",
+  "email": "yash@example.com",
+  "password": "Password@123"
+}
+```
 
-### Update memory
+Flow:
 
-`updateMemory(Long id, String title, String content)`
+```text
+Client
+  |
+  | Registration Request
+  v
+AuthController
+  |
+  | Validate Request
+  v
+RegistrationService
+  |
+  | Check Username and Email
+  v
+UserRepository
+  |
+  | Encode Password using BCrypt
+  v
+PasswordEncoder
+  |
+  | Create User Entity
+  v
+UserRepository
+  |
+  | Save User
+  v
+PostgreSQL
+```
 
-- Finds the existing memory.
-- Throws `MemoryNotFoundException` when it does not exist.
-- Updates the title and content.
-- Uses a transactional managed entity and JPA dirty checking to persist changes.
+Implementation responsibilities:
 
-### Delete memory
+1. `AuthController` receives the registration request.
+2. `@Valid` triggers DTO validation.
+3. `RegistrationService` checks whether the username already exists.
+4. It checks whether the email already exists.
+5. `PasswordEncoder` encodes the password using BCrypt.
+6. A new `User` entity is created.
+7. `UserRepository` saves the user.
 
-`deleteMemory(Long id)`
+Successful response:
 
-- Finds the existing memory.
-- Throws `MemoryNotFoundException` when it does not exist.
-- Deletes the memory through the repository.
+HTTP `201 Created`
 
-The service layer is responsible for application-level operations. The controller is responsible for exposing those operations through HTTP.
+Current response body:
+
+```text
+User registered successfully
+```
+
+Registration currently does not generate a JWT. The user must log in separately.
+
+### 5.3 Registration DTO Validation
+
+`RegisterRequestDto` defines the registration input contract.
+
+Current validations:
+
+- Username must not be blank.
+- Email must not be blank.
+- Email must have a valid email format.
+- Password must not be blank.
+- Password must contain at least eight characters.
+
+The controller uses `@Valid` to trigger these validations.
+
+### 5.4 Password Hashing
+
+The application uses:
+
+```java
+@Bean
+public PasswordEncoder passwordEncoder() {
+    return new BCryptPasswordEncoder();
+}
+```
+
+BCrypt is a password-hashing algorithm.
+
+The original password is never stored directly in the database.
+
+During registration:
+
+```text
+Plain Password
+      |
+      v
+BCrypt PasswordEncoder
+      |
+      v
+Hashed Password
+      |
+      v
+PostgreSQL
+```
+
+During login, Spring Security verifies the submitted password against the stored BCrypt hash.
+
+The application does not need to decrypt the stored password because password hashing is a one-way process.
+
+### 5.5 Login Flow
+
+Endpoint:
+
+`POST /api/auth/login`
+
+Request:
+
+```json
+{
+  "username": "yash",
+  "password": "Password@123"
+}
+```
+
+Flow:
+
+```text
+Client
+  |
+  | Login Request
+  v
+AuthController
+  |
+  | Create Authentication Token
+  v
+AuthenticationManager
+  |
+  v
+AuthenticationProvider
+  |
+  v
+UserDetailsServiceImpl
+  |
+  | Find User by Username
+  v
+UserRepository
+  |
+  v
+PostgreSQL
+  |
+  | Load UserDetails
+  v
+Password Verification
+  |
+  | Successful Authentication
+  v
+JwtService
+  |
+  | Generate JWT
+  v
+AuthController
+  |
+  v
+Client Receives JWT
+```
+
+Implementation responsibilities:
+
+1. `AuthController` receives username and password.
+2. It creates a `UsernamePasswordAuthenticationToken`.
+3. `AuthenticationManager` delegates authentication to the configured authentication provider.
+4. `UserDetailsServiceImpl` retrieves the user from PostgreSQL.
+5. Spring Security verifies the submitted password using the configured `PasswordEncoder`.
+6. If authentication succeeds, `JwtService` generates a JWT.
+7. The controller returns the token to the client.
+
+The current response contains:
+
+```json
+{
+  "token": "generated-jwt-token",
+  "tokenType": "Bearer"
+}
+```
+
+The exact JSON property names are defined by `AuthResponseDto`.
+
+Invalid credentials result in an authentication failure handled by Spring Security.
 
 ---
 
-## 8. Tests and Verification
+## 6. JWT Design
 
-### Service integration tests
+### 6.1 Purpose of JWT
 
-The latest previously reported service test run contained:
+JWT stands for JSON Web Token.
+
+It allows the server to identify an authenticated user through a signed token supplied with subsequent API requests.
+
+The application uses the JJWT library for token creation and validation.
+
+### 6.2 JWT Structure
+
+A JWT contains three parts:
 
 ```text
-Tests run: 3
-Failures: 0
-Errors: 0
-Skipped: 0
+Header.Payload.Signature
 ```
 
-### Controller integration tests
+**Header**
 
-Implemented `MemoryControllerIntegrationTest` using:
+Contains token metadata, including the signing algorithm.
 
-- JUnit 5
-- `@SpringBootTest`
-- `@AutoConfigureMockMvc`
-- `MockMvc`
-- JSONPath
-- Spring MVC test matchers
+**Payload**
 
-The controller tests cover:
+Contains claims such as:
 
-- Successful memory creation.
-- Rejection of blank create requests.
-- Retrieval of a memory by ID.
-- A not-found response for a missing memory.
-- Retrieval of all memories.
-- Successful memory update.
-- A not-found response when updating a missing memory.
-- Rejection of invalid update requests.
-- Successful deletion and confirmation that the memory no longer exists.
-- A not-found response when deleting a missing memory.
+- Subject (username).
+- Issued-at timestamp.
+- Expiration timestamp.
 
-The test methods exercise the HTTP request-processing pipeline rather than directly invoking controller methods.
+**Signature**
 
-### MockMvc understanding
+Protects the token against unauthorized modification.
 
-`MockMvc` simulates HTTP requests inside the test environment.
+The current implementation uses a symmetric HMAC signing key.
 
-It does not require an actual network connection or a running Tomcat server.
+Important: JWT payload data is encoded, not encrypted. Sensitive information such as passwords must never be included in the token.
+
+### 6.3 Token Expiration
+
+The current configuration uses:
+
+```properties
+jwt.expiration=900000
+```
+
+The value is in milliseconds.
+
+900,000 milliseconds equals 15 minutes.
+
+The token includes:
+
+- Subject.
+- Issued-at timestamp.
+- Expiration timestamp.
+
+### 6.4 JWT Generation
+
+`JwtService` is responsible for generating tokens.
+
+The token is signed using the configured secret key.
+
+The signing secret is read from an environment variable through application configuration:
+
+```properties
+jwt.secret=${JWT_SECRET}
+```
+
+The actual secret must never be committed to Git.
+
+### 6.5 JWT Validation
+
+The application validates:
+
+- Token signature.
+- Token expiration.
+- Username contained in the token.
+
+The token is parsed using the configured signing key.
+
+If the signature is invalid or the token has expired, it must not establish an authenticated identity.
+
+### 6.6 Client Token Handling
+
+After successful login, the client receives the JWT.
+
+For subsequent protected requests, the client sends:
+
+```http
+Authorization: Bearer <JWT>
+```
+
+The backend verifies the token on each request.
+
+The current implementation does not persist access tokens in the database.
+
+Token storage on the client side is the responsibility of the client application and must be designed according to its security requirements.
+
+---
+
+## 7. JWT Authentication Filter
+
+Class:
+
+`JwtAuthenticationFilter`
+
+Package:
+
+`com.memoryassistant.config`
+
+The filter extends:
+
+```java
+OncePerRequestFilter
+```
+
+Its purpose is to process JWT authentication for incoming requests.
+
+### 7.1 Filter Responsibilities
+
+1. Read the Authorization header.
+2. Check whether the header starts with `Bearer `.
+3. Extract the JWT.
+4. Validate and extract the username.
+5. Load the user through `UserDetailsServiceImpl`.
+6. Verify the token against the loaded user.
+7. Create an Authentication object.
+8. Store the Authentication object in `SecurityContextHolder`.
+9. Continue the filter chain.
+
+### 7.2 Request Flow
 
 ```text
-JUnit
-   ↓
-MockMvc
-   ↓
-Spring MVC
-   ↓
+Incoming HTTP Request
+        |
+        v
+Read Authorization Header
+        |
+        v
+Bearer Token Present?
+        |
+       / \
+      /   \
+    No     Yes
+    |       |
+    |       v
+    |   Extract JWT
+    |       |
+    |       v
+    |   Validate JWT
+    |       |
+    |       v
+    |   Extract Username
+    |       |
+    |       v
+    |   Load UserDetails
+    |       |
+    |       v
+    |   Validate Token
+    |       |
+    |       v
+    |   Set Authentication
+    |       |
+    +-------+
+        |
+        v
+Continue Filter Chain
+```
+
+When no bearer token is supplied, the filter continues without establishing authentication.
+
+Protected endpoints are subsequently rejected by Spring Security if no authenticated identity is available.
+
+An invalid token also does not establish authentication in the current filter implementation.
+
+---
+
+## 8. Stateless Session Management
+
+The application configures:
+
+```java
+.sessionManagement(session ->
+    session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+)
+```
+
+### 8.1 What Stateless Means
+
+In a traditional session-based application:
+
+1. A user logs in.
+2. The server creates an HTTP session.
+3. The client receives a session identifier.
+4. The server maintains session state.
+5. The client sends the session identifier with subsequent requests.
+
+In the current JWT-based approach:
+
+1. A user logs in.
+2. The server generates a JWT.
+3. The client receives the token.
+4. The client sends the token with each protected request.
+5. The backend validates the token for that request.
+
+The application does not use an HTTP session to persist authentication between requests.
+
+### 8.2 Benefits
+
+- No server-side HTTP session is required for authentication.
+- Requests can be authenticated independently.
+- The application is easier to scale horizontally without shared session storage.
+- The API works naturally with mobile and separate frontend clients.
+
+### 8.3 Trade-offs
+
+- The client must supply a valid token with each protected request.
+- Token expiration requires the client to authenticate again unless a refresh-token mechanism is introduced.
+- Immediate token revocation is not provided by the current implementation.
+- Signing-key security is critical.
+
+Refresh tokens, token revocation, and key rotation are future security improvements, not current implemented features.
+
+### 8.4 CSRF Configuration
+
+The current security configuration disables CSRF protection.
+
+This is based on the current API design, where authentication is supplied explicitly through the bearer token in the Authorization header rather than automatically through a browser session cookie.
+
+This decision must be revisited if authentication changes to cookie-based storage.
+
+Disabling CSRF is not automatically safe for every REST API.
+
+---
+
+## 9. Spring Security Configuration
+
+Class:
+
+`SecurityConfig`
+
+Responsibilities:
+
+- Configure password encoding.
+- Expose AuthenticationManager.
+- Configure the security filter chain.
+- Permit authentication endpoints.
+- Require authentication for other endpoints.
+- Register the JWT filter.
+- Configure stateless session management.
+
+Current endpoint access policy:
+
+| Endpoint | Access |
+|---|---|
+| `/api/auth/register` | Public |
+| `/api/auth/login` | Public |
+| `/api/memories/**` | Authentication required |
+| Other endpoints | Authentication required by the current rule |
+
+The JWT filter is added before:
+
+`UsernamePasswordAuthenticationFilter`
+
+This allows JWT authentication to be processed in the Spring Security filter chain.
+
+---
+
+## 10. Current User Identification
+
+Class:
+
+`CurrentUserService`
+
+The service retrieves the authenticated identity from:
+
+```java
+SecurityContextHolder.getContext().getAuthentication()
+```
+
+It then uses the authenticated username to retrieve the corresponding `User` entity from `UserRepository`.
+
+The application does not trust a user ID supplied by the client to determine memory ownership.
+
+The authenticated identity is the source of truth.
+
+This prevents a client from selecting another user's identity simply by modifying a request parameter or JSON field.
+
+---
+
+## 11. Memory Ownership and Authorization
+
+Every memory belongs to one user.
+
+The application enforces ownership during memory operations.
+
+Current repository methods include:
+
+```java
+Optional<Memory> findByIdAndUser(Long id, User user);
+
+List<Memory> findAllByUser(User user);
+```
+
+### 11.1 Create Memory
+
+Flow:
+
+```text
+Authenticated Request
+        |
+        v
 MemoryController
-   ↓
+        |
+        v
 MemoryService
-   ↓
+        |
+        v
+CurrentUserService
+        |
+        v
+Retrieve Authenticated User
+        |
+        v
+Set Memory Owner
+        |
+        v
 MemoryRepository
-   ↓
-Database
+        |
+        v
+PostgreSQL
 ```
 
-The distinction between testing approaches is:
+The authenticated user is assigned to the memory before saving it.
+
+### 11.2 Retrieve Memory by ID
+
+The application retrieves a memory using both:
+
+- Memory ID.
+- Authenticated user.
+
+The application does not retrieve a private memory based only on its ID.
+
+### 11.3 Retrieve All Memories
+
+The repository retrieves memories belonging only to the authenticated user.
+
+### 11.4 Update Memory
+
+The service verifies that the memory belongs to the authenticated user before updating it.
+
+### 11.5 Delete Memory
+
+The service verifies ownership before deleting the memory.
+
+### 11.6 Security Benefit
+
+This design protects against Broken Object Level Authorization (BOLA), also commonly associated with IDOR vulnerabilities.
+
+Knowing another user's memory ID is not sufficient to access or modify that memory.
+
+---
+
+## 12. REST API Design
+
+### 12.1 Authentication APIs
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Authenticate and receive JWT |
+
+### 12.2 Memory APIs
+
+| Method | Endpoint | Purpose | Success status |
+|---|---|---|---|
+| POST | `/api/memories` | Create a memory | 201 Created |
+| GET | `/api/memories/{id}` | Retrieve memory by ID | 200 OK |
+| GET | `/api/memories` | Retrieve authenticated user's memories | 200 OK |
+| PUT | `/api/memories/{id}` | Update a memory | 200 OK |
+| DELETE | `/api/memories/{id}` | Delete a memory | 204 No Content |
+
+All memory endpoints require authentication.
+
+The authenticated user's identity determines which memory records can be accessed.
+
+### 12.3 Request and Response DTOs
+
+DTOs define the external API contract.
+
+They keep request and response models separate from JPA entities.
+
+The current project uses dedicated memory request and response DTOs, authentication DTOs, and validation annotations where appropriate.
+
+---
+
+## 13. Validation and Exception Handling
+
+### 13.1 Request Validation
+
+The application uses Jakarta Bean Validation.
+
+Common annotations include:
+
+- `@NotBlank`
+- `@Email`
+- `@Size`
+- `@Valid`
+
+Validation occurs at the API boundary.
+
+Invalid request data is rejected before the relevant business operation proceeds.
+
+### 13.2 Memory Not Found
+
+`MemoryNotFoundException` represents a memory that cannot be found for the requested user and identifier.
+
+The global exception handler converts this exception into HTTP 404 Not Found.
+
+This also avoids revealing another user's private memory through an existence check.
+
+### 13.3 Current Exception Handling Limitation
+
+The current `GlobalExceptionHandler` handles validation errors and `MemoryNotFoundException`.
+
+Registration currently uses `IllegalArgumentException` for duplicate usernames and email addresses.
+
+A dedicated exception and an appropriate HTTP 409 Conflict response should be introduced as a follow-up improvement.
+
+Invalid JWT and unauthenticated request handling should also be reviewed to ensure consistent HTTP 401 and 403 responses.
+
+---
+
+## 14. Testing Strategy and Current Verification
+
+The application uses:
+
+- JUnit 5.
+- Spring Boot Test.
+- MockMvc.
+- PostgreSQL integration testing.
+
+### 14.1 Memory Service Integration Tests
+
+`MemoryServiceIntegrationTest` verifies:
+
+- Memory creation and retrieval.
+- Rejection of a blank title.
+- Rejection of blank content.
+
+### 14.2 Memory Controller Integration Tests
+
+`MemoryControllerIntegrationTest` verifies:
+
+- Memory creation.
+- Invalid memory requests.
+- Memory retrieval.
+- Missing memory handling.
+- Retrieving all current-user memories.
+- Memory updates.
+- Invalid update requests.
+- Memory deletion.
+- Missing memory update and deletion.
+- Cross-user read protection.
+- Cross-user update protection.
+- Cross-user delete protection.
+- User-specific memory listing.
+- Blocking unauthenticated requests.
+
+### 14.3 Latest Reported Test Result
+
+The latest reported local Maven test execution:
 
 ```text
-Direct controller method call
-    ≠
-MockMvc request
-    ≠
-Real HTTP request through Tomcat
-```
-
-A direct method call tests Java method behavior. MockMvc tests the Spring MVC request-processing pipeline without a real server. A real HTTP test also exercises the network and embedded server layer.
-
-### Complete Maven test suite
-
-Latest user-provided full Maven test output:
-
-```text
-Tests run: 14
+Tests run: 19
 Failures: 0
 Errors: 0
 Skipped: 0
 
 BUILD SUCCESS
-
-Total time: 34.966 s
 ```
 
-**Phase 6 test verification: Passed.**
+This confirms the existing automated test suite passed after the email field and stateless session configuration changes.
 
-The result confirms that all 14 tests in the complete Maven test suite passed.
-
-Verification is based on the user's reported local Maven output dated November 22, 2026. Tests should be rerun whenever relevant application or test code changes.
+Dedicated automated registration and login tests are still a recommended follow-up.
 
 ---
 
-## 9. Database Configuration
+## 15. Configuration and Secrets
 
-The current development configuration includes:
+The application uses externalized configuration.
+
+Current database and JWT configuration:
 
 ```properties
+spring.application.name=memory-assistant
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/memory_assistant
+spring.datasource.username=postgres
+spring.datasource.password=${POSTGRES_PASSWORD}
+
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.open-in-view=false
+
+jwt.secret=${JWT_SECRET}
+jwt.expiration=900000
 ```
 
-Database credentials are configured using an environment variable:
+Important rules:
 
-```properties
-spring.datasource.password=${POSTGRES_PASSWORD}
-```
+- Database passwords must not be committed.
+- JWT signing secrets must not be committed.
+- Environment variables must be configured outside source control.
+- Production secrets should be managed through an appropriate secret-management solution.
 
-Important decisions:
+The current Hibernate schema configuration is suitable for development.
 
-- Keep database credentials out of source control.
-- `spring.jpa.open-in-view=false` avoids keeping the persistence context open for the full web request.
-- Hibernate schema updates are currently used in development.
-- A versioned database migration strategy must be introduced before production deployment.
-- Database configuration and secrets must be managed securely.
-- Mockito/Byte Buddy dynamic-agent warnings have previously been observed during testing, but they did not cause the reported test failures.
+A versioned database migration approach such as Flyway or Liquibase should be introduced before production deployment.
 
 ---
 
-## 10. Git and Documentation Status
+## 16. Known Limitations and Future Improvements
 
-**Repository:** `yashh1701/personal-memory-assistant`
+The current implementation establishes the initial authenticated memory-management foundation.
 
-**Branch:** `main`
+The following improvements remain future work:
 
-The following earlier commit was completed:
+### Security Improvements
 
-**Commit:** `c8dad1d`
+- Dedicated registration and login integration tests.
+- Consistent authentication error responses.
+- Dedicated duplicate-user exception handling.
+- Email and username normalization.
+- Refresh-token strategy, if required.
+- Token revocation strategy, if required.
+- Signing-key rotation.
+- More detailed authorization policies if additional roles are introduced.
 
-**Commit message:** `add memory entity getters`
+### Database Improvements
 
-The six root documentation files are:
+- Versioned database migrations.
+- Database indexing based on actual query requirements.
+- Backup and recovery strategy.
+- Production database configuration.
 
-- `PRD.md`
-- `ARCHITECTURE.md`
-- `DESIGN.md`
-- `MEMORY.md`
-- `RULES.md`
-- `TASKS.md`
+### API Improvements
 
-Phase 6 documentation synchronization should reflect the completed REST API implementation and final test results.
+- Search endpoints.
+- Pagination and sorting.
+- More consistent error response contracts.
+- API documentation.
 
-### Latest known local Git state before documentation completion
+These improvements should be introduced when their requirements are addressed, rather than adding unnecessary complexity now.
 
-The user reported:
+---
+
+## 17. Future Memory Search and AI Retrieval Direction
+
+Memory search is the next development phase.
+
+The initial search implementation should first evaluate PostgreSQL capabilities.
+
+Potential approaches:
+
+1. Structured database queries.
+2. Case-insensitive keyword matching.
+3. PostgreSQL full-text search.
+4. Semantic search using embeddings, if justified by requirements.
+
+The initial search strategy should be selected based on:
+
+- Search use cases.
+- Data size.
+- Search relevance.
+- Query performance.
+- Implementation complexity.
+
+### Future AI Architecture
+
+The planned AI-enabled architecture is:
 
 ```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-Changes not staged for commit:
-
-modified:   TASKS.md
-modified:   backend/java-service/pom.xml
-
-Untracked files:
-
-backend/java-service/src/test/java/com/memoryassistant/MemoryControllerIntegrationTest.java
+Client
+  |
+  v
+Java Spring Boot Backend
+  |
+  | Authenticated Request
+  v
+Memory Retrieval
+  |
+  v
+Python / FastAPI AI Service
+  |
+  +---- Embedding Generation
+  |
+  +---- Relevant Memory Retrieval
+  |
+  +---- Prompt Construction
+  |
+  +---- LLM Integration
+  |
+  v
+Grounded AI Response
+  |
+  v
+Java Backend
+  |
+  v
+Client
 ```
 
-The `pom.xml` contains the Phase 6 Maven configuration changes, including the Spring Boot version and Spring MVC test dependencies.
+The Java backend remains responsible for authentication, authorization, and core memory ownership.
 
-The new controller test class is untracked and must be included in the Phase 6 commit.
+The Python service will handle AI-related operations after its responsibilities and service contract are designed.
 
-The LF-to-CRLF warning reported by Git on Windows is a line-ending notice, not an application or test failure.
+The system must ensure that retrieved memory context belongs to the authenticated user.
 
-**Important:** This is the last known Git state reported in the conversation. Check `git status` locally before committing. Documentation updates may have changed the working-tree state since this report.
-
----
-
-## 11. Outstanding Phase 6 Closure Work
-
-The implementation and full test suite are complete. Remaining work is limited to Git and documentation closure.
-
-- [x] Implement all Memory CRUD endpoints.
-- [x] Implement request and response DTOs.
-- [x] Implement request validation.
-- [x] Implement centralized exception handling.
-- [x] Implement controller integration tests.
-- [x] Verify all CRUD operations manually.
-- [x] Verify validation and not-found scenarios.
-- [x] Run the complete Maven test suite.
-- [x] Confirm 14 tests pass with no failures or errors.
-- [ ] Synchronize `TASKS.md` with Phase 6 completion.
-- [ ] Update this `MEMORY.md`.
-- [ ] Update `ARCHITECTURE.md` with the REST request flow.
-- [ ] Update `DESIGN.md` with the Memory API contract and status codes.
-- [ ] Review `RULES.md` and change it only if a project-wide rule is needed.
-- [ ] Review the final Git diff and status.
-- [ ] Run final Maven verification after the code changes are settled.
-- [ ] Commit Phase 6 changes.
-- [ ] Push the commit to `origin/main`.
-- [ ] Verify the remote repository state.
-- [ ] Close Phase 6 officially.
-
-Do not treat Phase 6 as fully closed until the remaining Git and documentation activities are complete.
+AI-generated responses must be grounded in retrieved memory data. Unsupported model-generated statements must not be represented as verified personal memories.
 
 ---
 
-## 12. Future Work
+## 18. Design Principles
 
-The following capabilities remain planned:
+The following principles guide future implementation:
 
-1. Authentication and authorization.
-2. User-specific memory ownership.
-3. Pagination, sorting, filtering, and search where required.
-4. Python/FastAPI AI service foundation.
-5. Embedding generation.
-6. Vector database and semantic retrieval.
-7. Retrieval-augmented generation (RAG).
-8. AI responses grounded in retrieved personal memory.
-9. AI evaluation and retrieval quality measurement.
-10. Security, privacy, observability, performance, and deployment hardening.
-
-Production database migrations, authentication, authorization, data ownership, privacy controls, and operational readiness must be addressed before production release.
-
-These capabilities should be introduced in their appropriate future phases, not added prematurely to the completed Phase 6 scope.
+1. Keep controllers focused on HTTP handling.
+2. Keep business logic in service classes.
+3. Keep database operations in repositories.
+4. Keep persistence entities separate from API DTOs.
+5. Derive memory ownership from authenticated identity.
+6. Never trust client-provided ownership identifiers.
+7. Keep secrets outside source control.
+8. Validate untrusted input.
+9. Use database constraints to protect data integrity.
+10. Test important behavior before marking tasks complete.
+11. Prefer the simplest solution that satisfies the requirement.
+12. Introduce AI and distributed components only when justified.
 
 ---
 
-## 13. Current Phase and Next Actions
+## 19. Document Maintenance
 
-**Current phase:** Phase 6 — Memory REST API
+Update this document whenever an important implementation or design decision changes.
 
-**Implementation status:** Complete.
+Keep the distinction clear between:
 
-**Test status:** Complete — 14 tests passed, 0 failures, 0 errors, 0 skipped.
+- Implemented and verified functionality.
+- Implemented but not yet fully verified functionality.
+- Planned functionality.
+- Known limitations.
 
-**Git/documentation closure:** In progress.
-
-### Immediate next actions
-
-1. Complete and save the Phase 6 documentation updates.
-2. Review the final Git status and diff.
-3. Run `mvn test` one final time.
-4. Stage and commit the Phase 6 changes.
-5. Push to `origin/main`.
-6. Verify the pushed commit and clean working tree.
-7. Mark Phase 6 as officially complete.
-8. Start Phase 7 in a new chat using the project continuation prompt.
-
-### Continuation instructions for a new chat
-
-When continuing this project in a new chat:
-
-- Read `PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `MEMORY.md`, `RULES.md`, and `TASKS.md`.
-- Treat the repository's actual code as the source of truth for implementation details.
-- Check the latest Git status and branch before making changes.
-- Respect the completed phases and do not repeat earlier implementation work.
-- Continue from the first incomplete task in `TASKS.md`.
-- Follow the project's incremental learning approach: explain, implement, verify, checkpoint, and stop.
-- Explain code in both easy-to-understand language and technical terms.
-- Do not jump ahead into future phases without completing the current step.
-- Update relevant documentation as each meaningful phase is completed.
-- Prefer small, production-conscious changes over large rewrites.
-
-**Next development milestone:** Officially close Phase 6 and begin planning Phase 7.
+The actual repository source code and verified test results remain the source of truth for implementation status.

@@ -8,573 +8,556 @@
 
 **Default branch:** `main`
 
-**Current development phase:** Phase 6 — Memory REST API
+**Current development phase:** Phase 7 — Authentication and Authorization
 
-**Current status:** Phases 1–5 are complete. Phase 6 implementation and automated testing are complete. The complete Maven test suite has passed with 14 tests, 0 failures, 0 errors, and 0 skipped tests. Final Git review, documentation synchronization, and commit/push remain.
+**Current status:** Phases 1–7 implementation work is complete. The latest reported Maven test suite passed with 19 tests, 0 failures, 0 errors, and 0 skipped tests.
+
+**Next phase:** Phase 8 — Memory Search and Retrieval
+
+The project is being developed incrementally. Each phase must be understood, implemented, tested, documented, and verified before proceeding.
 
 ---
 
 ## 2. Product Goal
 
-Build an AI-powered personal memory system that allows users to store information and retrieve, understand, and interact with it through natural-language interaction.
+Build an AI-powered personal memory system that allows users to:
 
-The initial focus is a reliable Java backend and PostgreSQL persistence layer. AI-assisted retrieval, embeddings, vector search, and Python services will be introduced incrementally after the core foundation is established.
+- Store personal information.
+- Retrieve stored information.
+- Search memories efficiently.
+- Ask natural-language questions about stored memories.
+- Receive context-aware responses grounded in their own data.
 
-The project follows an incremental development approach. Each phase should establish a working and verified foundation before introducing additional complexity.
+The initial focus is a reliable Java backend with PostgreSQL persistence and secure user-specific memory management.
+
+Future phases will introduce Python, FastAPI, embeddings, vector search, and LLM integration.
 
 ---
 
 ## 3. Technology Stack
 
-| Component | Current or planned technology |
-|---|---|
-| Java backend | Java 21 |
-| Framework | Spring Boot 4.1.3 |
-| Build tool | Maven |
-| Web layer | Spring MVC |
-| Persistence | Spring Data JPA and Hibernate |
-| Relational database | PostgreSQL |
-| Validation | Jakarta Bean Validation |
-| Testing | JUnit 5, Spring Boot Test, MockMvc |
-| AI service | Python and FastAPI — planned |
-| AI orchestration | LangChain — subject to requirements |
-| Semantic retrieval | Embeddings and vector search — planned |
+| Component | Technology | Status |
+|---|---|---|
+| Programming language | Java 21 | Implemented |
+| Backend framework | Spring Boot 4.1.x | Implemented |
+| Build tool | Maven | Implemented |
+| Web framework | Spring MVC | Implemented |
+| Security | Spring Security | Implemented |
+| Authentication | JWT | Implemented |
+| Password hashing | BCrypt | Implemented |
+| ORM | Hibernate | Implemented |
+| Persistence | Spring Data JPA | Implemented |
+| Database | PostgreSQL | Implemented |
+| Request validation | Jakarta Bean Validation | Implemented |
+| Testing | JUnit 5, Spring Boot Test, MockMvc | Implemented |
+| AI service | Python and FastAPI | Planned |
+| AI orchestration | LangChain, if useful | Planned |
+| Embeddings | Embedding model | Planned |
+| Vector search | PostgreSQL/pgvector under consideration | Planned |
+| LLM integration | LLM provider | Planned |
 
-The current implementation covers the Java backend, PostgreSQL persistence, and Memory REST API.
-
-Python, FastAPI, LangChain, embeddings, vector search, and LLM integration are planned capabilities and are not yet implemented.
+The runtime logs previously showed Spring Boot 4.1.3 and Java 21.0.9. Confirm the actual configured versions from the current project files when necessary.
 
 ---
 
 ## 4. Repository Structure
 
-The relevant Java backend structure is:
+Repository root:
 
 ```text
-backend/java-service/
-├── pom.xml
-├── mvnw
-├── mvnw.cmd
-└── src/
-    ├── main/
-    │   ├── java/com/memoryassistant/
-    │   │   ├── controller/
-    │   │   │   ├── HealthController.java
-    │   │   │   └── MemoryController.java
-    │   │   ├── dto/
-    │   │   │   ├── ApiErrorResponse.java
-    │   │   │   ├── HealthResponse.java
-    │   │   │   ├── MessageRequest.java
-    │   │   │   ├── MemoryCreateRequest.java
-    │   │   │   ├── MemoryResponse.java
-    │   │   │   └── MemoryUpdateRequest.java
-    │   │   ├── entity/
-    │   │   │   └── Memory.java
-    │   │   ├── exception/
-    │   │   │   ├── GlobalExceptionHandler.java
-    │   │   │   └── MemoryNotFoundException.java
-    │   │   ├── repository/
-    │   │   │   └── MemoryRepository.java
-    │   │   ├── service/
-    │   │   │   ├── EchoService.java
-    │   │   │   └── MemoryService.java
-    │   │   └── MemoryAssistantApplication.java
-    │   └── resources/
-    │       └── application.properties
-    └── test/
-        └── java/com/memoryassistant/
-            ├── MemoryAssistantApplicationTests.java
-            ├── MemoryServiceIntegrationTest.java
-            └── MemoryControllerIntegrationTest.java
+personal-memory-assistant/
+│
+├── backend/
+│   └── java-service/
+│       ├── pom.xml
+│       └── src/
+│           ├── main/
+│           │   ├── java/com/memoryassistant/
+│           │   │   ├── config/
+│           │   │   │   ├── SecurityConfig.java
+│           │   │   │   └── JwtAuthenticationFilter.java
+│           │   │   │
+│           │   │   ├── controller/
+│           │   │   │   ├── MemoryController.java
+│           │   │   │   └── AuthController.java
+│           │   │   │
+│           │   │   ├── dto/
+│           │   │   │   ├── MemoryCreateRequest.java
+│           │   │   │   ├── MemoryUpdateRequest.java
+│           │   │   │   ├── MemoryResponse.java
+│           │   │   │   ├── RegisterRequestDto.java
+│           │   │   │   ├── LoginRequestDto.java
+│           │   │   │   └── AuthResponseDto.java
+│           │   │   │
+│           │   │   ├── entity/
+│           │   │   │   ├── Memory.java
+│           │   │   │   └── User.java
+│           │   │   │
+│           │   │   ├── exception/
+│           │   │   │   ├── GlobalExceptionHandler.java
+│           │   │   │   └── MemoryNotFoundException.java
+│           │   │   │
+│           │   │   ├── repository/
+│           │   │   │   ├── MemoryRepository.java
+│           │   │   │   └── UserRepository.java
+│           │   │   │
+│           │   │   ├── service/
+│           │   │   │   ├── MemoryService.java
+│           │   │   │   ├── RegistrationService.java
+│           │   │   │   ├── JwtService.java
+│           │   │   │   ├── UserDetailsServiceImpl.java
+│           │   │   │   └── CurrentUserService.java
+│           │   │   │
+│           │   │   └── MemoryAssistantApplication.java
+│           │   │
+│           │   └── resources/
+│           │       └── application.properties
+│           │
+│           └── test/
+│               └── java/com/memoryassistant/
+│                   ├── MemoryAssistantApplicationTests.java
+│                   ├── MemoryServiceIntegrationTest.java
+│                   └── MemoryControllerIntegrationTest.java
+│
+├── PRD.md
+├── ARCHITECTURE.md
+├── DESIGN.md
+├── MEMORY.md
+├── RULES.md
+└── TASKS.md
 ```
 
-The repository root contains these six project documents:
-
-- `PRD.md`
-- `ARCHITECTURE.md`
-- `DESIGN.md`
-- `MEMORY.md`
-- `RULES.md`
-- `TASKS.md`
-
-The structure above captures the relevant files known during Phase 6. It is not intended to list every file in the repository.
+This is a reference structure based on the files reviewed during development. Check the actual repository before assuming every path or filename is unchanged.
 
 ---
 
-## 5. Completed Work
+## 5. Development Phases
 
 ### Phase 1 — Project Setup and Git Foundation
 
+Status: Complete.
+
+Work included:
+
 - Established the project repository.
-- Established the initial Git workflow.
+- Created the initial project structure.
+- Established Git workflow.
+- Created project documentation.
 
 ### Phase 2 — First Running Spring Boot Application
 
-- Created the Java Spring Boot application.
-- Verified local application startup.
+Status: Complete.
+
+Work included:
+
+- Created the Spring Boot application.
+- Configured the main application class.
+- Verified application startup.
+- Understood Spring Boot application initialization.
 
 ### Phase 3 — Backend Web/API Foundation
 
-- Established the initial REST API foundation.
+Status: Complete.
+
+Work included:
+
+- Established the REST API foundation.
+- Introduced controller and service layers.
 - Introduced request and response DTOs.
-- Added request validation and centralized exception handling.
-- Introduced service-layer separation.
+- Added request validation.
+- Added centralized exception handling.
 
 ### Phase 4 — Persistence and Database Foundation
 
-- Configured PostgreSQL connectivity.
-- Configured Spring Data JPA and Hibernate.
-- Verified application startup with the configured database.
+Status: Complete.
+
+Work included:
+
+- Configured PostgreSQL.
+- Added Spring Data JPA and Hibernate.
+- Configured database connectivity.
+- Verified application startup with PostgreSQL.
 
 ### Phase 5 — JPA and Database Modeling
 
-Implemented the initial memory persistence foundation:
+Status: Complete.
+
+Work included:
 
 - Created the `Memory` entity.
-- Mapped the entity to the `memories` table.
-- Defined the primary identifier and required fields.
-- Added creation and update timestamp callbacks.
-- Created `MemoryRepository`, extending `JpaRepository<Memory, Long>`.
-- Implemented `MemoryService` for memory creation and persistence operations.
-- Added entity getters and setters required by the application.
+- Mapped the entity to the database.
+- Configured primary key generation.
+- Added creation and update timestamps.
+- Created `MemoryRepository`.
+- Implemented initial persistence operations.
+- Added integration tests.
 - Configured `spring.jpa.open-in-view=false`.
-- Added integration tests for persistence and retrieval.
-- Verified entity persistence and input validation behavior.
-
-**Phase 5 status: Complete.**
 
 ### Phase 6 — Memory REST API
 
-Implemented the complete initial Memory CRUD REST API.
+Status: Complete.
 
-#### API endpoints
+Implemented CRUD endpoints:
 
-| HTTP method | Endpoint | Purpose | Success response |
-|---|---|---|---|
-| POST | `/api/memories` | Create a memory | 201 Created |
-| GET | `/api/memories/{id}` | Retrieve a memory by ID | 200 OK |
-| GET | `/api/memories` | Retrieve all memories | 200 OK |
-| PUT | `/api/memories/{id}` | Update an existing memory | 200 OK |
-| DELETE | `/api/memories/{id}` | Delete a memory | 204 No Content |
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/memories` | Create memory |
+| GET | `/api/memories/{id}` | Retrieve memory by ID |
+| GET | `/api/memories` | Retrieve all memories |
+| PUT | `/api/memories/{id}` | Update memory |
+| DELETE | `/api/memories/{id}` | Delete memory |
 
-#### DTO implementation
+Work included:
 
-Introduced dedicated request and response DTOs:
+- Dedicated request and response DTOs.
+- Request validation.
+- Service-layer business logic.
+- Centralized exception handling.
+- HTTP status code handling.
+- Integration testing.
 
-- `MemoryCreateRequest`
-- `MemoryUpdateRequest`
-- `MemoryResponse`
+### Phase 7 — Authentication and Authorization
 
-Request DTOs define the API input contract. `MemoryResponse` defines the API output contract.
-
-Entities are not exposed directly as the API response contract.
-
-#### Validation
-
-Implemented request validation using Jakarta Bean Validation:
-
-- `@Valid`
-- `@NotBlank`
-- `@Size`
-
-Invalid requests are rejected with HTTP 400 Bad Request.
-
-The title is required and limited to 150 characters. Content is also required.
-
-#### Exception handling
+Status: Implementation complete; existing automated tests passed.
 
 Implemented:
 
-- `MemoryNotFoundException`
-- `GlobalExceptionHandler`
-- `ApiErrorResponse`
+- Spring Security dependency and configuration.
+- BCrypt password hashing.
+- AuthenticationManager configuration.
+- User entity and UserRepository.
+- UserDetailsService implementation.
+- User registration.
+- Username/password login.
+- JWT generation.
+- JWT validation.
+- JWT authentication filter.
+- SecurityContext authentication.
+- Stateless session management.
+- Protected memory endpoints.
+- Authenticated user identification.
+- User-specific memory ownership.
+- Cross-user memory access protection.
 
-When a requested memory does not exist, `MemoryNotFoundException` is handled centrally and converted into HTTP 404 Not Found.
+#### User Entity
 
-#### Service and controller responsibilities
+Current design:
 
-`MemoryController` handles HTTP requests, request DTOs, response DTOs, and HTTP status codes.
+- `id`
+- `username`
+- `email`
+- `password`
 
-`MemoryService` handles application-level memory operations.
+Username and email are unique and non-null.
 
-`MemoryRepository` handles database access using Spring Data JPA.
+Passwords are stored as BCrypt hashes.
 
-The application follows this request flow:
+#### Memory Entity
 
-```text
-Client
-   ↓
-Spring MVC
-   ↓
-MemoryController
-   ↓
-MemoryService
-   ↓
-MemoryRepository
-   ↓
-PostgreSQL
-```
-
-The response flows back through the same layers, with the controller returning a `MemoryResponse` DTO as JSON.
-
-#### Phase 6 status
-
-- Memory CRUD endpoints implemented.
-- Request validation implemented.
-- Centralized exception handling implemented.
-- HTTP response status codes verified.
-- Manual API testing completed.
-- Automated controller integration tests implemented.
-- Complete Maven test suite passed.
-
-**Phase 6 implementation and functional verification: Complete.**
-
-Final Git review, documentation synchronization, and commit/push are the remaining closure activities.
-
----
-
-## 6. Current Memory Data Model
-
-The `Memory` entity contains:
-
-| Field | Purpose |
-|---|---|
-| `id` | Generated primary identifier |
-| `title` | Required memory title, maximum length 150 |
-| `content` | Required memory content stored as text |
-| `createdAt` | Creation timestamp, not updatable through normal entity updates |
-| `updatedAt` | Timestamp refreshed during entity updates |
-
-The entity uses JPA lifecycle callbacks:
-
-- `@PrePersist` initializes the creation and update timestamps.
-- `@PreUpdate` refreshes the update timestamp.
-
-The entity uses `Instant` for timestamps.
-
-The current timestamp mapping includes:
+The `Memory` entity contains a mandatory relationship to `User`:
 
 ```java
-@Column(nullable = false, updatable = false)
-private Instant createdAt;
-
-@Column(nullable = false)
-private Instant updatedAt;
+@ManyToOne(fetch = FetchType.LAZY, optional = false)
+@JoinColumn(name = "user_id", nullable = false)
+private User user;
 ```
 
-`createdAt` remains unchanged during a normal update, while `updatedAt` is refreshed.
+#### Registration API
 
-Database timestamp precision can differ from Java's nanosecond precision, so automated tests should account for database precision rather than assume exact nanosecond equality.
+`POST /api/auth/register`
 
----
+The registration flow:
 
-## 7. Service and Persistence Behavior
+1. Accept registration details.
+2. Validate username, email, and password.
+3. Check for existing username and email.
+4. Encode the password with BCrypt.
+5. Save the user.
 
-`MemoryService` currently supports the following operations:
+Registration currently returns HTTP 201 on success.
 
-### Create memory
+#### Login API
 
-`createMemory(String title, String content)`
+`POST /api/auth/login`
 
-1. Rejects a blank title.
-2. Rejects blank content.
-3. Constructs a `Memory` entity.
-4. Saves it through `MemoryRepository`.
-5. Returns the saved entity.
+The login flow:
 
-### Retrieve memory by ID
+1. Accept username and password.
+2. Authenticate using AuthenticationManager.
+3. Load the user through UserDetailsService.
+4. Verify the password.
+5. Generate a JWT.
+6. Return the token to the client.
 
-`getMemoryById(Long id)`
+#### JWT Configuration
 
-- Uses `memoryRepository.findById(id)`.
-- Returns the existing memory.
-- Throws `MemoryNotFoundException` when the memory does not exist.
+Current properties:
 
-### Retrieve all memories
-
-`getAllMemories()`
-
-- Uses `memoryRepository.findAll()`.
-- Returns the available memory entities.
-
-### Update memory
-
-`updateMemory(Long id, String title, String content)`
-
-- Finds the existing memory.
-- Throws `MemoryNotFoundException` when it does not exist.
-- Updates the title and content.
-- Uses a transactional managed entity and JPA dirty checking to persist changes.
-
-### Delete memory
-
-`deleteMemory(Long id)`
-
-- Finds the existing memory.
-- Throws `MemoryNotFoundException` when it does not exist.
-- Deletes the memory through the repository.
-
-The service layer is responsible for application-level operations. The controller is responsible for exposing those operations through HTTP.
-
----
-
-## 8. Tests and Verification
-
-### Service integration tests
-
-The latest previously reported service test run contained:
-
-```text
-Tests run: 3
-Failures: 0
-Errors: 0
-Skipped: 0
+```properties
+jwt.secret=${JWT_SECRET}
+jwt.expiration=900000
 ```
 
-### Controller integration tests
+The expiration is 15 minutes.
 
-Implemented `MemoryControllerIntegrationTest` using:
+The signing secret is supplied through an environment variable. Never commit or share the actual secret.
 
-- JUnit 5
-- `@SpringBootTest`
-- `@AutoConfigureMockMvc`
-- `MockMvc`
-- JSONPath
-- Spring MVC test matchers
+#### Stateless Security
 
-The controller tests cover:
+Security configuration uses:
 
-- Successful memory creation.
-- Rejection of blank create requests.
-- Retrieval of a memory by ID.
-- A not-found response for a missing memory.
-- Retrieval of all memories.
-- Successful memory update.
-- A not-found response when updating a missing memory.
-- Rejection of invalid update requests.
-- Successful deletion and confirmation that the memory no longer exists.
-- A not-found response when deleting a missing memory.
-
-The test methods exercise the HTTP request-processing pipeline rather than directly invoking controller methods.
-
-### MockMvc understanding
-
-`MockMvc` simulates HTTP requests inside the test environment.
-
-It does not require an actual network connection or a running Tomcat server.
-
-```text
-JUnit
-   ↓
-MockMvc
-   ↓
-Spring MVC
-   ↓
-MemoryController
-   ↓
-MemoryService
-   ↓
-MemoryRepository
-   ↓
-Database
+```java
+.sessionManagement(session ->
+    session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+)
 ```
 
-The distinction between testing approaches is:
+The client sends a bearer token with each protected request.
 
-```text
-Direct controller method call
-    ≠
-MockMvc request
-    ≠
-Real HTTP request through Tomcat
+The server does not rely on an HTTP session to persist authentication.
+
+#### Memory Ownership
+
+The authenticated user is obtained through `CurrentUserService`.
+
+The client does not provide the owner ID.
+
+Repository methods include:
+
+```java
+Optional<Memory> findByIdAndUser(Long id, User user);
+
+List<Memory> findAllByUser(User user);
 ```
 
-A direct method call tests Java method behavior. MockMvc tests the Spring MVC request-processing pipeline without a real server. A real HTTP test also exercises the network and embedded server layer.
+These ownership checks prevent one user from accessing another user's memories by changing the memory ID.
 
-### Complete Maven test suite
+#### Latest Test Result
 
-Latest user-provided full Maven test output:
+The latest test output shared by the user:
 
 ```text
-Tests run: 14
+Tests run: 19
 Failures: 0
 Errors: 0
 Skipped: 0
 
 BUILD SUCCESS
-
-Total time: 34.966 s
 ```
 
-**Phase 6 test verification: Passed.**
+The suite includes:
 
-The result confirms that all 14 tests in the complete Maven test suite passed.
+- Application context test.
+- Memory service integration tests.
+- Memory controller integration tests.
+- CRUD behavior.
+- Authentication-required endpoint behavior.
+- User-specific memory access.
+- Cross-user read, update, and delete protection.
 
-Verification is based on the user's reported local Maven output dated November 22, 2026. Tests should be rerun whenever relevant application or test code changes.
+Important: Dedicated registration and login tests are still recommended. Passing the current 19 tests does not establish that every authentication scenario has been tested.
 
 ---
 
-## 9. Database Configuration
+## 6. Important Technical Decisions
 
-The current development configuration includes:
+### 6.1 Layered Architecture
+
+The project uses controller, service, repository, entity, DTO, configuration, and exception layers.
+
+The goal is separation of concerns and maintainability.
+
+### 6.2 PostgreSQL
+
+PostgreSQL is the relational source of truth for users and memories.
+
+### 6.3 DTOs
+
+DTOs define the API contract and keep database entities separate from external requests and responses.
+
+### 6.4 JWT Authentication
+
+JWT bearer authentication was selected for the API.
+
+The token is signed and validated by the backend.
+
+The payload is encoded, not encrypted. Never include passwords or secrets in JWT claims.
+
+### 6.5 User-Specific Data Access
+
+Memory ownership is derived from the authenticated user.
+
+All memory access operations must enforce ownership.
+
+### 6.6 No Premature AI Integration
+
+AI components will be introduced only after the core memory search and retrieval foundation is designed and implemented.
+
+---
+
+## 7. Current Configuration
+
+The application uses externalized configuration.
+
+Current known configuration:
 
 ```properties
+spring.application.name=memory-assistant
+
+spring.datasource.url=jdbc:postgresql://localhost:5432/memory_assistant
+spring.datasource.username=postgres
+spring.datasource.password=${POSTGRES_PASSWORD}
+
 spring.jpa.hibernate.ddl-auto=update
 spring.jpa.open-in-view=false
+
+jwt.secret=${JWT_SECRET}
+jwt.expiration=900000
 ```
 
-Database credentials are configured using an environment variable:
+Important:
 
-```properties
-spring.datasource.password=${POSTGRES_PASSWORD}
-```
-
-Important decisions:
-
-- Keep database credentials out of source control.
-- `spring.jpa.open-in-view=false` avoids keeping the persistence context open for the full web request.
-- Hibernate schema updates are currently used in development.
-- A versioned database migration strategy must be introduced before production deployment.
-- Database configuration and secrets must be managed securely.
-- Mockito/Byte Buddy dynamic-agent warnings have previously been observed during testing, but they did not cause the reported test failures.
+- Do not commit database passwords.
+- Do not commit JWT secrets.
+- Keep local environment variables outside Git.
+- Use versioned migrations such as Flyway or Liquibase before production deployment instead of relying on Hibernate schema updates.
 
 ---
 
-## 10. Git and Documentation Status
+## 8. Known Limitations and Follow-up Improvements
 
-**Repository:** `yashh1701/personal-memory-assistant`
+The following items are not blockers for beginning basic search design, but should be considered in future hardening work.
 
-**Branch:** `main`
+### Authentication and Security
 
-The following earlier commit was completed:
+- Add dedicated registration and login integration tests.
+- Return consistent HTTP 401 and 403 responses.
+- Add custom exception handling for duplicate usernames and emails.
+- Consider HTTP 409 Conflict for duplicate registration.
+- Normalize usernames and email addresses.
+- Review invalid and expired JWT handling.
+- Evaluate refresh tokens only if required.
+- Plan token revocation and signing-key rotation for production.
 
-**Commit:** `c8dad1d`
+### Database
 
-**Commit message:** `add memory entity getters`
+- Introduce Flyway or Liquibase.
+- Review indexes based on actual query requirements.
+- Define backup and recovery strategy.
 
-The six root documentation files are:
+### API
 
-- `PRD.md`
-- `ARCHITECTURE.md`
-- `DESIGN.md`
-- `MEMORY.md`
-- `RULES.md`
-- `TASKS.md`
+- Introduce search API.
+- Add pagination and sorting.
+- Standardize API error responses.
+- Add API documentation.
 
-Phase 6 documentation synchronization should reflect the completed REST API implementation and final test results.
+### Production Readiness
 
-### Latest known local Git state before documentation completion
+- Add observability and health checks.
+- Review rate limiting.
+- Review deployment configuration.
+- Define privacy, retention, and deletion policies.
 
-The user reported:
-
-```text
-On branch main
-Your branch is up to date with 'origin/main'.
-
-Changes not staged for commit:
-
-modified:   TASKS.md
-modified:   backend/java-service/pom.xml
-
-Untracked files:
-
-backend/java-service/src/test/java/com/memoryassistant/MemoryControllerIntegrationTest.java
-```
-
-The `pom.xml` contains the Phase 6 Maven configuration changes, including the Spring Boot version and Spring MVC test dependencies.
-
-The new controller test class is untracked and must be included in the Phase 6 commit.
-
-The LF-to-CRLF warning reported by Git on Windows is a line-ending notice, not an application or test failure.
-
-**Important:** This is the last known Git state reported in the conversation. Check `git status` locally before committing. Documentation updates may have changed the working-tree state since this report.
+Do not implement all these improvements immediately. Prioritize them according to the phase requirements.
 
 ---
 
-## 11. Outstanding Phase 6 Closure Work
+## 9. Next Development Phase
 
-The implementation and full test suite are complete. Remaining work is limited to Git and documentation closure.
+### Phase 8 — Memory Search and Retrieval
 
-- [x] Implement all Memory CRUD endpoints.
-- [x] Implement request and response DTOs.
-- [x] Implement request validation.
-- [x] Implement centralized exception handling.
-- [x] Implement controller integration tests.
-- [x] Verify all CRUD operations manually.
-- [x] Verify validation and not-found scenarios.
-- [x] Run the complete Maven test suite.
-- [x] Confirm 14 tests pass with no failures or errors.
-- [ ] Synchronize `TASKS.md` with Phase 6 completion.
-- [ ] Update this `MEMORY.md`.
-- [ ] Update `ARCHITECTURE.md` with the REST request flow.
-- [ ] Update `DESIGN.md` with the Memory API contract and status codes.
-- [ ] Review `RULES.md` and change it only if a project-wide rule is needed.
-- [ ] Review the final Git diff and status.
-- [ ] Run final Maven verification after the code changes are settled.
-- [ ] Commit Phase 6 changes.
-- [ ] Push the commit to `origin/main`.
-- [ ] Verify the remote repository state.
-- [ ] Close Phase 6 officially.
+Goal:
 
-Do not treat Phase 6 as fully closed until the remaining Git and documentation activities are complete.
+Allow authenticated users to search their own stored memories efficiently.
 
----
+Initial scope:
 
-## 12. Future Work
+1. Identify memory search use cases.
+2. Define functional and non-functional search requirements.
+3. Understand keyword-based search.
+4. Evaluate PostgreSQL search capabilities.
+5. Design the search API.
+6. Implement repository queries.
+7. Add pagination and sorting.
+8. Test search accuracy and user ownership.
 
-The following capabilities remain planned:
+Potential search approaches:
 
-1. Authentication and authorization.
-2. User-specific memory ownership.
-3. Pagination, sorting, filtering, and search where required.
-4. Python/FastAPI AI service foundation.
-5. Embedding generation.
-6. Vector database and semantic retrieval.
-7. Retrieval-augmented generation (RAG).
-8. AI responses grounded in retrieved personal memory.
-9. AI evaluation and retrieval quality measurement.
-10. Security, privacy, observability, performance, and deployment hardening.
+- Exact matching.
+- Case-insensitive matching.
+- Partial keyword matching.
+- PostgreSQL full-text search.
+- Future semantic search using embeddings.
 
-Production database migrations, authentication, authorization, data ownership, privacy controls, and operational readiness must be addressed before production release.
-
-These capabilities should be introduced in their appropriate future phases, not added prematurely to the completed Phase 6 scope.
+Do not introduce vector search or an LLM before establishing the requirements and evaluating simpler PostgreSQL search approaches.
 
 ---
 
-## 13. Current Phase and Next Actions
+## 10. Learning and Development Rules
 
-**Current phase:** Phase 6 — Memory REST API
+The project must be developed using the following process:
 
-**Implementation status:** Complete.
+**PHASE → STEP → UNDERSTAND → IMPLEMENT → VERIFY → CHECKPOINT → STOP**
 
-**Test status:** Complete — 14 tests passed, 0 failures, 0 errors, 0 skipped.
+For each meaningful step:
 
-**Git/documentation closure:** In progress.
+1. Explain the concept.
+2. Explain why it is needed.
+3. Explain how it works.
+4. Explain important internals.
+5. Compare alternatives and trade-offs.
+6. Discuss production considerations.
+7. Show a small example.
+8. Let the developer implement.
+9. Review the implementation.
+10. Test and verify.
+11. Give a checkpoint.
+12. Stop and wait.
 
-### Immediate next actions
+Do not jump ahead without the user's confirmation.
 
-1. Complete and save the Phase 6 documentation updates.
-2. Review the final Git status and diff.
-3. Run `mvn test` one final time.
-4. Stage and commit the Phase 6 changes.
-5. Push to `origin/main`.
-6. Verify the pushed commit and clean working tree.
-7. Mark Phase 6 as officially complete.
-8. Start Phase 7 in a new chat using the project continuation prompt.
+Prefer small changes over large code dumps.
 
-### Continuation instructions for a new chat
+Inspect existing repository files before making significant changes.
 
-When continuing this project in a new chat:
+Keep documentation synchronized with the actual code.
 
-- Read `PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `MEMORY.md`, `RULES.md`, and `TASKS.md`.
-- Treat the repository's actual code as the source of truth for implementation details.
-- Check the latest Git status and branch before making changes.
-- Respect the completed phases and do not repeat earlier implementation work.
-- Continue from the first incomplete task in `TASKS.md`.
-- Follow the project's incremental learning approach: explain, implement, verify, checkpoint, and stop.
-- Explain code in both easy-to-understand language and technical terms.
-- Do not jump ahead into future phases without completing the current step.
-- Update relevant documentation as each meaningful phase is completed.
-- Prefer small, production-conscious changes over large rewrites.
+---
 
-**Next development milestone:** Officially close Phase 6 and begin planning Phase 7.
+## 11. Instructions for Continuing in a New Chat
+
+When continuing this project in a new conversation:
+
+1. Read `PRD.md`.
+2. Read `ARCHITECTURE.md`.
+3. Read `DESIGN.md`.
+4. Read `MEMORY.md`.
+5. Read `RULES.md`.
+6. Read `TASKS.md`.
+7. Inspect the current GitHub repository before making assumptions about the code.
+8. Confirm the latest branch and commit state.
+9. Continue from the current phase and task.
+10. Do not repeat completed phases unless a verification issue requires it.
+
+The next intended activity is:
+
+**Phase 8 — Step 1: Define Memory Search Requirements and Use Cases.**
+
+Start with requirements and design, not code.
+
+---
+
+## 12. Source of Truth
+
+Use the following priority when checking project state:
+
+1. Current source code in the Git repository.
+2. Latest verified test output.
+3. Current `TASKS.md`.
+4. Current `DESIGN.md` and `ARCHITECTURE.md`.
+5. This `MEMORY.md` document.
+
+If documentation and implementation disagree, investigate and correct the documentation rather than assuming the implementation is wrong.
+
+Do not claim that a feature is implemented merely because it appears in a roadmap.
